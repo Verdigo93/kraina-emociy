@@ -1,4 +1,4 @@
-// Країна емоцій: великі картинки й одна велика кнопка на екрані.
+// «У світі емоцій»: великі картинки й одна велика кнопка на екрані.
 // Відео, де героя озвучила Вероніка: voice/<id>.mp4 + id у списку voiceVideos (config.json).
 // Тексти: content.json. Контакт для замовлення й посилання на відео: config.json.
 (async () => {
@@ -9,7 +9,7 @@
 
   /* ---------- helpers ---------- */
   const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
-  const pic = (id, small) => `<img src="heroes/${id}${small ? "_s" : ""}.webp" alt="">`;
+  const pic = (id, small) => `<img data-hero="${id}" src="heroes/${id}${small ? "_s" : ""}.webp" alt="">`;
   const mix = list => list.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
   const buzz = kind => { try { const h = tg().HapticFeedback; kind === "ok" ? h.notificationOccurred("success") : h.impactOccurred("light"); } catch (e) { /* not in Telegram */ } };
 
@@ -25,6 +25,7 @@
   function show(cls, html, style = "") {
     turn++; timers.forEach(clearTimeout); timers = [];
     app.innerHTML = `<section class="screen ${cls}" style="${style}">${html}</section>`;
+    if (cls !== "sheet") Alive.scan(app);
     return app.firstElementChild;
   }
   const on = (root, sel, fn) => root.querySelectorAll(sel).forEach(el => el.addEventListener("click", e => { buzz(); fn(el, e); }));
@@ -40,7 +41,7 @@
     const known = memory.get(), greens = ["#A8D977", "#86C765", "#67B158", "#4FA052"];
     const rows = [heroes.slice(0, 3), heroes.slice(3, 6), heroes.slice(6, 9), heroes.slice(9)];
     const root = show("home", `
-      <div class="top"><h1>Країна емоцій</h1></div>
+      <div class="top"><h1>У світі емоцій</h1></div>
       <div class="hills">${rows.map((row, r) => `<div class="hill" style="--g:${greens[r]}">${row.map(h => `
         <button class="friend" data-id="${h.id}" aria-label="${h.name}, ${h.emotion}">${pic(h.id, true)}<span>${h.name}</span>
           ${known.includes(h.id) ? `<svg class="got"><use href="#i-star"/></svg>` : ""}
@@ -152,7 +153,7 @@
     const root = show("game", `
       <div class="bar"><button class="round js-home" aria-label="До всіх друзів">${icon("i-home")}</button></div>
       <div class="say">${text}</div>
-      <div class="finale">${heroes.map((h, i) => `<img src="heroes/${h.id}_s.webp" alt="" style="animation-delay:${-i * .13}s">`).join("")}</div>
+      <div class="finale">${heroes.map((h, i) => `<img data-hero="${h.id}" src="heroes/${h.id}_s.webp" alt="" style="animation-delay:${-i * .13}s">`).join("")}</div>
       <div class="foot"><button class="round next call js-home" aria-label="До всіх друзів">${icon("i-home")}</button></div>`);
     on(root, ".js-home", () => home());
     party(root);
