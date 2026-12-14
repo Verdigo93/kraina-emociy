@@ -188,6 +188,13 @@
   }
 
   /* ---------- start ---------- */
+  // якщо телефон відкрив стару збережену копію, один раз переходимо на свіжу
+  const version = html => (html.match(/app\.js\?v=(\d+)/) || [])[1];
+  fetch(`index.html?t=${Date.now()}`, { cache: "no-store" }).then(r => r.text()).then(html => {
+    const fresh = version(html), mine = version(document.documentElement.innerHTML);
+    if (!fresh || fresh === mine || new URLSearchParams(location.search).get("v") === fresh) return;
+    location.replace(`${location.pathname}?v=${fresh}${location.hash}`);
+  }).catch(() => { /* без інтернету грає збережена копія */ });
   const setup = () => { const t = tg(); if (!t) return; t.ready(); t.expand(); try { t.setHeaderColor("#A9DCFF"); t.disableVerticalSwipes(); } catch (e) { /* older Telegram */ } };
   window.addEventListener("load", setup);
   document.addEventListener("visibilitychange", () => { if (document.hidden) { Sound.hush(); app.querySelectorAll("video:not([loop])").forEach(v => v.pause()); } });
