@@ -23,7 +23,7 @@
   const later = (fn, ms) => { const t = turn; timers.push(setTimeout(() => t === turn && fn(), ms)); };
 
   function show(cls, html, style = "") {
-    turn++; timers.forEach(clearTimeout); timers = [];
+    Sound.hush(); turn++; timers.forEach(clearTimeout); timers = [];
     app.innerHTML = `<section class="screen ${cls}" style="${style}">${html}</section>`;
     if (cls !== "sheet") Alive.scan(app);
     return app.firstElementChild;
@@ -45,13 +45,17 @@
       <div class="hills">${rows.map((row, r) => `<div class="hill" style="--g:${greens[r]}">${row.map(h => `
         <button class="friend" data-id="${h.id}" aria-label="${h.name}, ${h.emotion}">${pic(h.id, true)}<span>${h.name}</span>
           ${known.includes(h.id) ? `<svg class="got"><use href="#i-star"/></svg>` : ""}
-          ${!known.length && h === heroes[1] ? `<svg class="hand"><use href="#i-hand"/></svg>` : ""}
+          ${!known.length && h.id === "radusia" ? `<svg class="hand"><use href="#i-hand"/></svg>` : ""}
         </button>`).join("")}</div>`).join("")}</div>
       <div class="dock"><button class="big js-game">${icon("i-play")}Грати</button><button class="big light js-order">${icon("i-book")}Замовити збірник</button></div>`);
-    on(root, ".friend", el => { el.classList.add("pop"); later(() => friend(byId[el.dataset.id], 0), 330); });
+    on(root, ".friend", el => { el.classList.add("pop"); later(() => enter(byId[el.dataset.id]), 330); });
     on(root, ".js-game", () => startGame());
     on(root, ".js-order", () => parents());
   }
+
+  // герой з власним світом (worlds/<id>) відкриває його, решта має коротке знайомство
+  const ctx = { show, on, later, icon, pic, party, buzz, home, remember: id => memory.add(id), order: () => parents() };
+  const enter = h => ((config.worlds || []).includes(h.id) ? Worlds.open(ctx, h).catch(() => friend(h, 0)) : friend(h, 0));
 
   /* ---------- one friend: hello, show, when, act, done ---------- */
   const STEPS = ["hello", "show", "when", "act", "done"];
@@ -186,6 +190,6 @@
   /* ---------- start ---------- */
   const setup = () => { const t = tg(); if (!t) return; t.ready(); t.expand(); try { t.setHeaderColor("#A9DCFF"); t.disableVerticalSwipes(); } catch (e) { /* older Telegram */ } };
   window.addEventListener("load", setup);
-  document.addEventListener("visibilitychange", () => { const v = app.querySelector(".js-voice"); if (v && document.hidden) v.pause(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { Sound.hush(); app.querySelectorAll("video:not([loop])").forEach(v => v.pause()); } });
   location.hash === "#order" ? parents() : home();
 })();
