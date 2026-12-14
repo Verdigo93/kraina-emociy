@@ -21,10 +21,23 @@ window.Sound = (() => {
   ];
   const play = (a, src, vol) => { a.pause(); a.src = src; a.volume = vol; a.play().catch(() => { /* телефон чекає дотику */ }); };
   voice.onended = () => { song.volume = .8; };
+  // тихий шум дощу: 0 вимикає
+  let wet, hiss;
+  function rain(v) {
+    if (!ac) { if (v) addEventListener("pointerdown", () => rain(v), { once: true }); return; }
+    if (!hiss) {
+      const b = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), d = b.getChannelData(0), s = ac.createBufferSource(), f = ac.createBiquadFilter();
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      s.buffer = b; s.loop = true; f.type = "lowpass"; f.frequency.value = 1500; wet = ac.createGain(); wet.gain.value = 0; hiss = s; s.connect(f).connect(wet).connect(ac.destination); s.start();
+    }
+    wet.gain.setTargetAtTime(v, ac.currentTime, .4);
+  }
   return {
+    rain,
+    bell(i) { const f = [392, 440, 523, 587, 659, 784, 880, 1047][((Math.floor(i) % 8) + 8) % 8]; tone(f, 0, 1.3, "sine", .17); tone(f * 2, 0, .8, "sine", .05); tone(f * 3.01, 0, .3, "sine", .025); },
     say(src) { song.volume = .35; play(voice, src, 1); },
     sing(src) { play(song, src, .8); },
-    hush() { voice.pause(); song.pause(); },
+    hush() { voice.pause(); song.pause(); if (hiss) rain(0); },
     pop() { tone(420, 0, .13, "sine", .2, 900); },
     note(i) { const f = SCALE[i % SCALE.length]; tone(f, 0, .5, "triangle", .16); tone(f * 2, 0, .35, "sine", .05); },
     drum(i) { DRUMS[i % 4](); },
@@ -51,16 +64,29 @@ window.Worlds = (() => {
     }
   }
 
-  // C: помічники з app.js (show, on, later, icon, pic, party, buzz, home, remember, order)
-  async function open(C, hero) {
-    const W = await load(hero.id), dir = `worlds/${hero.id}/`, icon = C.icon;
-    const say = id => Sound.say(`${dir}say/${id}.m4a`);
-    const key = `petals-${hero.id}`;
+  const own = {}; // герої з власним оформленням: файл <id>.js додає сюди свою функцію
+  const svg = (cls, sym) => { const s = document.createElementNS(SVG, "svg"); s.setAttribute("class", cls); s.innerHTML = `<use href="#${sym}"/>`; return s; };
+  // пам'ять зіграного на цьому телефоні
+  function store(key) {
     let mem = [];
-    const petals = {
+    return {
       get() { try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) { return mem; } },
       add(id) { mem = [...new Set([...this.get(), id])]; try { localStorage.setItem(key, JSON.stringify(mem)); } catch (e) { /* приватний режим */ } return mem; },
     };
+  }
+  function parentsPage(C, hero, W, back) {
+    const P = W.parents, icon = C.icon, root = C.show("sheet", `<div class="bar"><button class="round js-back" aria-label="Закрити">${icon("i-close")}</button></div><h2>${hero.name}. Для мами й тата</h2><p>${P.intro}</p>
+      ${P.blocks.map(b => `<h3>${b.title}</h3><ul>${b.list.map(x => `<li>${x}</li>`).join("")}</ul>`).join("")}<p class="care">${P.note}</p><button class="big js-order">${icon("i-book")}Про збірник</button>`);
+    C.on(root, ".js-back", back); C.on(root, ".js-order", () => C.order());
+  }
+
+  // C: помічники з app.js (show, on, later, icon, pic, party, buzz, home, remember, order)
+  async function open(C, hero) {
+    const W = await load(hero.id);
+    if (own[hero.id]) return own[hero.id](C, hero, W, { rnd, clamp, capture, middle, use, burst, svg, store, parents: back => parentsPage(C, hero, W, back) });
+    const dir = `worlds/${hero.id}/`, icon = C.icon;
+    const say = id => Sound.say(`${dir}say/${id}.m4a`);
+    const petals = store(`petals-${hero.id}`);
 
     // ромашка росте разом з іграми: одна гра, одна пелюстка
     const daisy = (done, fresh) => `<svg class="daisy" viewBox="0 0 120 120" role="img" aria-label="Пелюсток: ${done.length} із ${W.games.length}">${W.games.map((g, i) => `<g transform="rotate(${i * 360 / W.games.length} 60 60)"><ellipse class="petal ${done.includes(g.id) ? "on" : ""} ${g.id === fresh ? "fresh" : ""}" cx="60" cy="27" rx="15.5" ry="23"/></g>`).join("")}<circle cx="60" cy="60" r="17" fill="#FFC21F" stroke="#E9A100" stroke-width="3"/></svg>`;
@@ -106,7 +132,7 @@ window.Worlds = (() => {
       C.on(root, ".js-body", keep(() => body()));
       C.on(root, ".js-when", keep(() => when(0)));
       C.on(root, ".js-play", keep(el => play(el.dataset.id)));
-      C.on(root, ".js-parents", keep(() => parents()));
+      C.on(root, ".js-parents", keep(() => parentsPage(C, hero, W, hub)));
     }
 
     /* ---------- відео ---------- */
@@ -323,13 +349,6 @@ window.Worlds = (() => {
       },
     };
 
-    /* ---------- для батьків ---------- */
-    function parents() {
-      const P = W.parents, root = C.show("sheet", `<div class="bar"><button class="round js-back" aria-label="Закрити">${icon("i-close")}</button></div><h2>${hero.name}. Для мами й тата</h2><p>${P.intro}</p>
-        ${P.blocks.map(b => `<h3>${b.title}</h3><ul>${b.list.map(x => `<li>${x}</li>`).join("")}</ul>`).join("")}<p class="care">${P.note}</p><button class="big js-order">${icon("i-book")}Про збірник</button>`);
-      C.on(root, ".js-back", hub); C.on(root, ".js-order", () => C.order());
-    }
-
     hub();
   }
 
@@ -346,5 +365,5 @@ window.Worlds = (() => {
       x.restore();
     }
   }
-  return { open };
+  return { open, own };
 })();

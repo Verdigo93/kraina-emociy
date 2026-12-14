@@ -1,0 +1,146 @@
+/* Світ Сумусика: дощовий ліс, рюкзачок зі сльозинками (sumusyk.js) */
+.rainy { --night: #14263B; --rain: #8CBEE6; --drop: #D3ECFF; --lamp: #FFC56B; --leather: #5B3826; background: var(--night); color: #fff; }
+.rainy .round { color: var(--ink); } .rainy .round.next { color: #fff; }
+.rainy > .bar { position: relative; z-index: 7; }
+.sky-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--night); }
+
+/* текст лежить просто на небі, без білої хмарки-плашки */
+.tell { position: absolute; left: 88px; right: 18px; top: calc(env(safe-area-inset-top) + 12px); min-height: 60px; z-index: 6; display: grid; align-items: center; font-size: clamp(19px, 5.4vw, 24px); line-height: 1.22; text-wrap: balance; text-shadow: 0 2px 8px rgba(8, 20, 36, .95), 0 0 24px rgba(8, 20, 36, .85); pointer-events: none; }
+
+/* сльозинка: головна форма цього світу */
+.tear { display: block; width: var(--w, 84px); height: var(--w, 84px); border-radius: 6% 54% 54% 54%; rotate: 45deg; overflow: hidden; background: radial-gradient(circle at 70% 70%, #F2FAFF, var(--rain) 78%); border: 3px solid rgba(255, 255, 255, .85); box-shadow: 0 0 0 1px rgba(20, 38, 59, .25), 4px 4px 18px rgba(8, 20, 36, .5); }
+.tear i { display: grid; place-items: center; width: 100%; height: 100%; rotate: -45deg; }
+.tear img { width: 118%; height: 118%; max-width: none; object-fit: cover; object-position: 50% 24%; }
+.tear svg { width: 66%; height: 66%; translate: 0 4%; }
+.tear img.face { width: 84%; height: 84%; object-fit: contain; translate: 0 6%; }
+.tear.gold, .lit .tear { background: radial-gradient(circle at 70% 70%, #FFFBE8, #FFD27A 80%); border-color: #FFF3CF; box-shadow: 0 0 26px 5px rgba(255, 197, 107, .75); }
+
+/* ліс */
+.forest .sky-film { height: calc(100% - 96px); -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); object-position: 46% 60%; }
+.forest.sky-1 { --night: #2A2420; } .forest.sky-2 { --night: #3A2C1B; }
+.touch { position: absolute; left: 12%; right: 12%; top: 26%; bottom: 210px; z-index: 2; }
+.whisper { position: absolute; left: 0; right: 0; bottom: 176px; text-align: center; z-index: 3; font-size: 18px; text-shadow: 0 2px 8px #08131F, 0 0 20px #08131F; pointer-events: none; }
+.ground { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 14px); z-index: 4; display: flex; justify-content: space-evenly; align-items: flex-end; font-size: 16px; }
+.ground > button { display: flex; flex-direction: column; align-items: center; gap: 14px; --w: 72px; padding-top: 14px; text-shadow: 0 2px 5px #08131F; transition: scale .15s; }
+.ground > button:active { scale: .93; }
+.bag { position: relative; }
+.bag > svg { width: 150px; height: 156px; display: block; filter: drop-shadow(0 0 22px rgba(255, 197, 107, .5)); }
+.ground .bag { padding: 0; animation: nod 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes nod { 0%, 60%, 100% { transform: none; } 70% { transform: rotate(-4deg) scale(1.04); } 82% { transform: rotate(4deg) scale(1.04); } 92% { transform: rotate(-1.5deg); } }
+.bag b { position: absolute; left: 50%; bottom: 17px; translate: -50%; display: grid; grid-template-columns: repeat(4, 10px); gap: 6px 8px; }
+.bag b i { width: 10px; height: 10px; border-radius: 8% 55% 55% 55%; rotate: 45deg; background: rgba(0, 0, 0, .35); } .bag b i.on { background: #FFDC8E; box-shadow: 0 0 8px #FFC56B; }
+
+/* усередині рюкзачка */
+.inside { background: radial-gradient(120% 70% at 50% 46%, #8A5A3C, #4A2C1D 72%, #2F1B12); }
+.inside::before { content: ""; position: absolute; inset: 8px; border: 3px dashed rgba(233, 190, 140, .45); border-radius: 46px; pointer-events: none; }
+.inside .bar { padding: 22px 26px 0; gap: 16px; } .inside .bar p { flex: 1; font-size: clamp(17px, 4.9vw, 21px); line-height: 1.22; text-wrap: balance; }
+.drops { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 14px 20px 22px; }
+.drop { --w: min(22vw, 11.6vh, 108px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--w) * .17); font-size: 15px; line-height: 1.1; padding-top: 12px; min-width: 0; }
+.drop:nth-child(3n + 2) { translate: 0 12px; }
+.drop .tear { animation: dangle 3.6s var(--d) ease-in-out infinite; }
+@keyframes dangle { 50% { transform: translate(3px, 3px) rotate(5deg); } }
+.drop.pick .tear { animation: none; transform: scale(1.22); transition: transform .25s; }
+.drop.fresh .tear { animation: arrive 1s cubic-bezier(.3, 1.5, .5, 1) both, dangle 3.6s 1s ease-in-out infinite; }
+@keyframes arrive { from { transform: translate(-190px, -190px) scale(.5); } }
+
+/* мультик */
+.movie .sky-film { object-fit: contain; background: #0D1826; }
+.movie .playbig { width: 104px; height: 104px; margin: -52px; transition: opacity .2s, transform .2s; z-index: 3; } .movie .playbig svg { width: 56px; height: 56px; }
+.movie .line { position: absolute; left: 0; right: 0; bottom: env(safe-area-inset-bottom); margin: 0 24px 18px; z-index: 3; } .movie .line i { background: var(--lamp); }
+
+/* сльозинка летить у рюкзачок */
+.collect .bag { position: absolute; left: 50%; bottom: 22px; translate: -50%; z-index: 3; animation: gulp .6s 2.1s; } .collect .bag > svg { width: 190px; height: 198px; }
+@keyframes gulp { 40% { transform: scale(1.14, .9); } 70% { transform: scale(.96, 1.05); } }
+.collect .tell { left: 24px; right: 24px; text-align: center; top: calc(env(safe-area-inset-top) + 34px); font-size: clamp(22px, 6.4vw, 28px); }
+.fly { --w: 116px; position: absolute; left: 50%; top: 34%; margin-left: -58px; z-index: 4; animation: intobag 2.3s .2s cubic-bezier(.6, 0, .6, 1) both; }
+@keyframes intobag { 0% { transform: scale(0); opacity: 0; } 25%, 45% { transform: none; opacity: 1; } 96% { transform: translateY(38vh) scale(.42); opacity: 1; } 100% { transform: translateY(40vh) scale(.3); opacity: 0; } }
+.flies { position: absolute; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+.flies i { position: absolute; bottom: -20px; width: 14px; height: 14px; border-radius: 50%; scale: var(--s); background: #FFF0BD; box-shadow: 0 0 16px 6px rgba(255, 200, 100, .85); animation: rise 3.2s ease-out both; }
+@keyframes rise { 0% { opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(var(--x), -88vh); opacity: 0; } }
+
+/* ігри: сцена на весь екран */
+.play .stage { position: absolute; inset: 0; margin: 0; display: block; touch-action: none; overflow: hidden; overflow: clip; }
+.play .back { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.play::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 150px; z-index: 5; pointer-events: none; background: linear-gradient(rgba(10, 22, 38, .72), transparent); }
+.workshop::before, .cloudy::before { opacity: .55; }
+.play .bit { width: 30px; height: 30px; }
+.ripple { position: absolute; top: 84%; width: 90px; height: 30px; margin: -15px -45px; border-radius: 50%; border: 3px solid rgba(230, 245, 255, .9); pointer-events: none; animation: ripple 1.2s ease-out both; }
+.ripple.here { width: 130px; height: 46px; margin: -23px -65px; }
+@keyframes ripple { from { transform: scale(.1); } to { transform: scale(1.3); opacity: 0; } }
+.guide.sweep { animation: sweep 2.6s ease-in-out infinite; } @keyframes sweep { 0%, 100% { transform: translateX(-160px); } 50% { transform: translateX(90px); } }
+.guide.poke { margin: 4px 0 0 -14px; animation: poke 1.8s ease-in-out infinite; } @keyframes poke { 60%, 100% { transform: translate(64px, 4px); } }
+.guide.invite { left: 14%; top: 82%; animation: invite 2.4s ease-in-out infinite; } @keyframes invite { 60%, 100% { transform: translate(90px, -120px); } }
+
+/* хмаринка */
+.cloudy { --k: 0; } .cloudy .stage { background: linear-gradient(#33485F, #6E8AA5 70%); }
+.dawn { position: absolute; inset: 0; opacity: var(--k); background: radial-gradient(circle at 78% 14%, #FFF3C4 0 9%, #FFDC8A 10%, transparent 34%), linear-gradient(#7CC3F2, #D9F0FF 75%); }
+.puff { position: absolute; left: 50%; top: 18%; width: 84%; max-width: 400px; translate: -50%; animation: drift 5s ease-in-out infinite; }
+.puff svg { display: block; width: 100%; aspect-ratio: 1.25; filter: brightness(calc(.74 + .3 * var(--k))) saturate(calc(1 - .6 * var(--k))); transform: scale(calc(1.06 - .34 * var(--k))); transition: transform .3s; }
+.puff.light svg { animation: sigh 1.2s ease-in-out; } @keyframes sigh { 40% { transform: scale(.82, .64); } }
+@keyframes drift { 50% { transform: translateX(10px) translateY(6px); } }
+.cloudy .mate { left: 50%; bottom: 13%; width: 38%; margin-left: -19%; pointer-events: none; }
+.meadow { position: absolute; left: -20%; right: -20%; bottom: -70px; height: 34%; border-radius: 50% 50% 0 0 / 80px 80px 0 0; background: linear-gradient(#5E9A6A, #3E7650); }
+.rainfall { position: absolute; width: 24px; height: 30px; margin-left: -12px; pointer-events: none; animation: rainfall .85s ease-in both; } @keyframes rainfall { to { transform: translateY(var(--y)); } }
+.sprout { position: absolute; width: 60px; height: 60px; margin-left: -18px; transform-origin: 50% 100%; animation: grow .8s cubic-bezier(.3, 1.6, .5, 1) both; }
+
+/* дощ як арфа */
+.harp .back { background: linear-gradient(#1D3450, #86AED2 80%); filter: brightness(calc(.75 + .4 * var(--k, 0))); }
+.harp .mate { left: 50%; bottom: 7%; width: 46%; margin-left: -23%; pointer-events: none; }
+.pool { position: absolute; left: -10%; right: -10%; bottom: -4%; height: 25%; border-radius: 50% 50% 0 0 / 60px 60px 0 0; background: linear-gradient(#5C86AB, #2A4763); box-shadow: inset 0 5px 0 rgba(210, 235, 255, .45); }
+.string { position: absolute; top: 0; height: 84%; width: 14.28%; left: calc(var(--i) * 14.28%); display: flex; justify-content: center; pointer-events: none; }
+.string i { width: 22px; height: 100%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='64'%3E%3Cpath d='M11 0v64' stroke='%23CFE9FF' stroke-opacity='.35' stroke-width='2'/%3E%3Cpath d='M11 18c5 8 8 12 8 17a8 8 0 0 1-16 0c0-5 3-9 8-17z' fill='%23BFE3FF'/%3E%3Cpath d='M7 35c0 3 1 4 3 5' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 22px 64px; animation: pour 1.1s linear infinite; animation-delay: calc(var(--i) * -.37s); }
+@keyframes pour { to { background-position: 0 64px; } }
+.string.ring i { animation: pour .55s linear infinite, ring .7s ease-out; }
+@keyframes ring { 0% { transform: translateX(11px) scaleX(1.5); filter: brightness(1.5) drop-shadow(0 0 8px #FFE7A8); } 20% { transform: translateX(-9px) scaleX(1.5); } 40% { transform: translateX(6px) scaleX(1.3); filter: drop-shadow(0 0 8px #FFE7A8); } 65% { transform: translateX(-3px); } 100% { transform: none; } }
+
+/* ліхтарик */
+.night .lost { position: absolute; width: 82px; height: 82px; margin: -41px; transition: transform .5s; } .night .lost.found { transform: scale(1.25) rotate(-6deg); z-index: 4; filter: drop-shadow(0 0 12px #FFD98A); }
+.dark { position: absolute; inset: 0; z-index: 3; background: radial-gradient(circle 112px at var(--x) var(--y), rgba(255, 205, 120, .16) 0 55%, rgba(8, 14, 34, .97) 100%); transition: opacity 1.6s; }
+.lantern { position: absolute; left: var(--x); top: var(--y); width: 62px; height: 70px; margin: 24px 0 0 -31px; z-index: 5; pointer-events: none; } .dawned .dark, .dawned .lantern { opacity: 0; }
+
+/* ведмедик */
+.workshop .stage { background: radial-gradient(circle at 50% 46%, #FFD690, #C8793F 58%, #6C3D26); }
+.patient { position: absolute; left: 50%; top: 54%; width: 94%; max-width: 440px; max-height: 76%; translate: -50% -50%; overflow: visible; }
+.rip { fill: none; stroke: #5A2E14; stroke-width: 13; stroke-linecap: round; } .stitch { fill: none; stroke: #FFF2D6; stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; opacity: 0; }
+.seam.now .stitch { opacity: 1; } .seam.sewn .rip { stroke: #B9783F; stroke-width: 5; transition: stroke-width .4s; }
+.x { stroke: #E5304B; stroke-width: 4.5; stroke-linecap: round; fill: none; }
+.knob { fill: #fff; stroke: #E5304B; stroke-width: 6; animation: throb 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes throb { 50% { transform: scale(1.25); } }
+.patient.happy { animation: cheer 1s ease-in-out 2; } @keyframes cheer { 30% { transform: translateY(-16px) rotate(-4deg); } 70% { transform: translateY(-8px) rotate(4deg); } }
+
+/* кораблики */
+.boat { position: absolute; width: 130px; height: 116px; margin: -70px 0 0 -65px; transform: scale(var(--s)) rotate(var(--r, 0deg)); transition: left .9s ease-out, top .9s ease-out, transform .9s ease-out, opacity .6s; pointer-events: none; z-index: 2; }
+.boat > svg:last-child { position: absolute; inset: 0; width: 100%; height: 100%; animation: drift 2.6s ease-in-out infinite; filter: drop-shadow(0 8px 5px rgba(5, 12, 22, .6)); } .boat .cargo { position: absolute; width: 50px; height: 50px; left: 15px; top: 24px; z-index: 1; transition: transform .7s ease-in, opacity .3s .6s; }
+.boat.arrived .cargo { transform: translate(14px, -150px) scale(1.3); opacity: 0; } .boat.arrived { opacity: 0; transition: left .9s, top .9s, transform .9s, opacity .5s 1s; } .boat.jump, .boat.jump .cargo { transition: none; }
+.gifts { position: absolute; right: 16px; top: calc(env(safe-area-inset-top) + 92px); display: flex; gap: 6px; } .gifts svg { width: 36px; height: 36px; opacity: .3; filter: grayscale(1) brightness(1.4); transition: .5s; } .gifts svg.on { opacity: 1; filter: none; transform: scale(1.2); }
+
+/* затишок */
+.cold .stage { background: #1B2940; }
+.room { position: absolute; left: 0; right: 0; top: 0; bottom: 112px; overflow: hidden; } .room img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.room .grey { filter: grayscale(.9) brightness(.5); } .room .all { opacity: 0; transition: opacity 1.4s; } .room.cozy .all { opacity: 1; }
+.warmth { opacity: 0; transition: opacity 1.1s; -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), #000 16%, transparent 44%); mask-image: radial-gradient(circle at var(--x) var(--y), #000 16%, transparent 44%); } .warmth.on { opacity: 1; }
+.shelf { position: absolute; left: 0; right: 0; bottom: 0; height: 112px; padding: 0 10px env(safe-area-inset-bottom); background: linear-gradient(#9A6238, #6E4224); border-top: 6px solid #C48A55; display: grid; grid-template-columns: repeat(4, 1fr); place-items: center; z-index: 3; }
+.keepsake { width: 84px; height: 88px; display: grid; place-items: center; touch-action: none; transition: transform .35s; } .keepsake svg { width: 74px; height: 78px; pointer-events: none; filter: drop-shadow(0 4px 3px rgba(30, 15, 5, .5)); } .keepsake.held { transition: none; z-index: 5; } .keepsake.given { opacity: 0; pointer-events: none; transition: opacity .4s; }
+
+/* малюнок на склі */
+.glass .back { background: radial-gradient(circle at 74% 20%, rgba(255, 214, 140, .55), transparent 34%), linear-gradient(#1C3350, #46698F 62%, #6F8FAE); }
+.glass .back i { position: absolute; width: 13px; height: 13px; scale: var(--s); border-radius: 8% 54% 54% 54%; rotate: 45deg; background: rgba(205, 230, 250, .4); box-shadow: inset 1px 1px 2px rgba(255, 255, 255, .7); } .glass canvas { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - 104px); touch-action: none; }
+.frame { position: absolute; left: 0; right: 0; top: 0; bottom: 104px; border: 12px solid #8A5733; border-top: 0; box-shadow: inset 0 0 40px rgba(8, 20, 36, .7); pointer-events: none; } .frame::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 8px; margin-left: -4px; background: rgba(138, 87, 51, .55); }
+.paints { position: absolute; left: 0; right: 0; bottom: 0; height: 104px; background: #6E4224; border-top: 6px solid #A9713F; display: flex; align-items: center; justify-content: space-evenly; padding: 10px 8px env(safe-area-inset-bottom); z-index: 5; transition: transform .5s; } .finished .paints { transform: translateY(110%); }
+.paint { width: 42px; height: 42px; border-radius: 8% 54% 54% 54%; rotate: 45deg; background: var(--c); border: 3px solid rgba(255, 255, 255, .5); transition: scale .2s; } .paint.on { scale: 1.28; border-color: #fff; box-shadow: 0 0 16px var(--c); }
+.paints .round.next { width: 68px; height: 68px; animation: call 1.1s ease-in-out infinite; } .paints .round.next svg { width: 38px; height: 38px; } .paints [hidden] { display: none; }
+
+/* обійми */
+.gather img.back { filter: blur(7px) brightness(.8); transform: scale(1.1); }
+.mate { position: absolute; width: 52%; max-width: 250px; aspect-ratio: .72; display: flex; align-items: flex-end; transition: transform .45s, left .6s, bottom .6s, width .6s; touch-action: none; } .mate :is(img, .alive) { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.mate.middle { left: 24%; bottom: 36%; } .pal { width: 40%; z-index: 2; } .pal[data-x="-1"] { left: 3%; bottom: 4%; } .pal[data-x="1"] { left: 57%; bottom: 4%; }
+.pal.held { transition: none; z-index: 4; } .pal.near { bottom: 35%; width: 44%; } .pal.near[data-x="-1"] { left: 0; } .pal.near[data-x="1"] { left: 56%; }
+
+/* сльозинка мандрує тілом */
+.traveler { background: linear-gradient(#14263B, #3E658A); } .traveler .stage { position: absolute; inset: 96px 0 18px; display: flex; align-items: center; justify-content: center; touch-action: none; }
+.traveler .figure { height: 94%; max-width: 92%; aspect-ratio: 547 / 800; margin: 0; } .traveler .figure > :is(img, .alive) { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.thread { position: absolute; left: 50%; top: 0; width: 10px; margin-left: -5px; border-radius: 5px; background: rgba(255, 220, 142, .9); box-shadow: 0 0 14px #FFC56B; }
+.place { position: absolute; left: 50%; width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: rgba(255, 255, 255, .85); border: 3px solid #3D78AC; } .place.lit { background: #FFDC8E; border-color: #fff; box-shadow: 0 0 34px 22px rgba(255, 205, 120, .7); transition: .5s; }
+.rider { position: absolute; left: 50%; width: 84px; height: 84px; margin: -42px; z-index: 3; animation: throb 1.3s ease-in-out infinite; } .rider.held { animation: none; } .rider svg { width: 100%; height: 100%; filter: drop-shadow(0 0 9px #fff) drop-shadow(0 4px 4px rgba(8, 20, 36, .5)); }
+
+@media (max-height: 620px) { .bag > svg { width: 116px; height: 121px; } .bag b { bottom: 11px; gap: 4px 7px; } .ground > button { --w: 60px; } .whisper { bottom: 140px; } .touch { bottom: 170px; } .drop { font-size: 13.5px; } .collect .bag > svg { width: 140px; height: 146px; } }
+@media (prefers-reduced-motion: reduce) { .ground .bag, .drop .tear, .puff { animation: none; } }
