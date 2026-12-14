@@ -9,14 +9,17 @@ window.Alive = (() => {
   const burst = (t, every, len, shift = 0) => { const x = (t + shift) % every; return x > len ? 0 : ease(x / (len * .2)) * ease((len - x) / (len * .2)); };
 
   /* Координати в частках ширини й висоти картинки.
-     parts: at: центр і радіуси частини; pivot: навколо чого крутиться; move(t) -> {rot, size, x, y} */
+     parts: at: центр і радіуси частини; pivot: навколо чого крутиться; move(t) -> {rot, size, x, y}
+     limb: рука окремим шаром. Вона обертається поверх малюнка й не тягне за собою обличчя:
+       edge: контур руки, pivot: плече, bend: де згин починається і де рука вже рухається цілком */
   const HEROES = {
     radusia: {
       body: t => ({ breath: .012 * sin(t * 2.4), hop: .035 * Math.abs(sin(t * 3.4)) * burst(t, 6, 1.9, 2), lean: .018 * sin(t * 1.7) }),
       parts: [
-        { at: [.1, .53, .24, .17], pivot: [.23, .62], move: t => ({ rot: .06 * sin(t * 2) + .2 * sin(t * 9) * burst(t, 4.2, 1.7) }) },
         { at: [.84, .13, .2, .14], pivot: [.84, .14], move: t => ({ rot: .16 * sin(t * 1.9) }) },
       ],
+      limb: { pivot: [.312, .58], bend: [.07, .15], edge: [[-.2, .4], [.1, .405], [.14, .432], [.17, .442], [.2, .475], [.24, .495], [.318, .511], [.318, .636], [.302, .654], [.25, .672], [-.2, .672]],
+        move: t => .05 * sin(t * 2) + .17 * sin(t * 9) * burst(t, 4.2, 1.7) },
     },
     sumusyk: {
       body: t => ({ breath: .016 * sin(t * 1.3), lean: .012 * sin(t * .8) }),
@@ -30,9 +33,10 @@ window.Alive = (() => {
       flame: 1,
       body: t => ({ breath: .016 * sin(t * 3.6), shake: .006 * sin(t * 46) * burst(t, 4.5, 1.1, 1) }),
       parts: [
-        { at: [.9, .69, .2, .14], pivot: [.74, .75], move: t => ({ rot: .05 * sin(t * 2.4) + .17 * sin(t * 15) * burst(t, 4.5, 1.3, 1) }) },
         { at: [.47, .68, .16, .05], pivot: [.47, .68], move: t => ({ size: .12 * sin(t * 2.2) }) },
       ],
+      limb: { pivot: [.765, .72], bend: [.06, .125], edge: [[.73, .715], [.78, .685], [.808, .661], [.828, .655], [.85, .62], [.872, .6], [1.2, .58], [1.2, .82], [.73, .82]],
+        move: t => .05 * sin(t * 2.4) + .15 * sin(t * 15) * burst(t, 4.5, 1.3, 1) },
     },
     strakhosia: {
       body: t => ({ breath: .01 * sin(t * 4), shake: .005 * sin(t * 52) * (.25 + burst(t, 3.6, 1.6)) }),
@@ -98,8 +102,10 @@ window.Alive = (() => {
   const FRAG = `precision highp float;
     varying vec2 uv; uniform sampler2D img; uniform float ratio, time, flame;
     uniform vec4 body;                       // breath, hop, lean, shake
-    uniform vec4 at[${MAX}], how[${MAX}]; uniform vec2 shift[${MAX}];   // how: pivot x, pivot y, rot, size
+    uniform vec4 at[${MAX}], how[${MAX}]; uniform vec2 shift[${MAX}];
+    uniform sampler2D cut; uniform vec4 limb; uniform float turn;   // how: pivot x, pivot y, rot, size
     vec4 pick(vec2 p){ vec2 s = vec2(p.x/ratio, p.y); return (s.x<0.||s.x>1.||s.y<0.||s.y>1.) ? vec4(0.) : texture2D(img, s); }
+    float arm(vec2 p){ vec2 s = vec2(p.x/ratio, p.y); return (s.x<0.||s.x>1.||s.y<0.||s.y>1.) ? 0. : texture2D(cut, s).a; }
     void main(){
       vec2 p = vec2((uv.x*${GROW} - ${PAD})*ratio, uv.y*${GROW} - ${PAD * 2});
       float up = 1. - p.y, mid = ratio*.5;
@@ -115,7 +121,14 @@ window.Alive = (() => {
         float r = -how[i].z*w, c = cos(r), s = sin(r);
         p = mix(p, vec2(c*q.x - s*q.y, s*q.x + c*q.y)/(1. + how[i].w*w) + how[i].xy, step(.0001, w));
       }
-      gl_FragColor = pick(p);
+      vec4 rest = pick(p);
+      if (limb.w > 0.) {
+        vec2 q = p - limb.xy; float a = -turn*smoothstep(limb.z, limb.w, length(q)), c = cos(a), s = sin(a);
+        q = vec2(c*q.x - s*q.y, s*q.x + c*q.y) + limb.xy;
+        vec4 hand = pick(q)*arm(q);
+        rest = hand + rest*min(1. - arm(p), 1. - hand.a);
+      }
+      gl_FragColor = rest;
     }`;
 
   let gl, where = {}, board, live = [], running = false, last = 0;
@@ -139,7 +152,7 @@ window.Alive = (() => {
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
     g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);
     const a = g.getAttribLocation(prog, "a"); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
-    for (const n of ["ratio", "time", "flame", "body", "at", "how", "shift"]) where[n] = g.getUniformLocation(prog, n);
+    for (const n of ["ratio", "time", "flame", "body", "at", "how", "shift", "cut", "limb", "turn"]) where[n] = g.getUniformLocation(prog, n);
     // якщо телефон забрав відеопам'ять, повертаємо звичайні картинки
     board.addEventListener("webglcontextlost", () => { gl = null; live.forEach(o => o.canvas.replaceWith(o.img)); live = []; });
     return (gl = g);
@@ -155,6 +168,15 @@ window.Alive = (() => {
     return (textures[key] = t);
   }
 
+  // контур руки як м'яка маска
+  function mask(name) {
+    const key = `cut-${name}`, edge = HEROES[name].limb.edge;
+    if (textures[key]) return textures[key];
+    const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = c.height = 512;
+    x.beginPath(); edge.forEach(([a, b], i) => x[i ? "lineTo" : "moveTo"](a * 512, b * 512)); x.fill();
+    c.src = key; return texture(c);
+  }
+
   function adopt(img, hero) {
     if (!gl || !img.isConnected) return;
     const canvas = document.createElement("canvas"), ratio = img.naturalWidth / img.naturalHeight;
@@ -163,7 +185,7 @@ window.Alive = (() => {
     const high = Math.min(box.height || 200, (box.width || 200) / ratio);
     const h = Math.min(SIDE, Math.round(high * GROW * sharp), Math.floor(SIDE / Math.max(1, ratio)));
     canvas.height = Math.max(60, h); canvas.width = Math.max(1, Math.round(canvas.height * ratio));
-    const o = { canvas, img, ratio, hero: HEROES[hero], pen: canvas.getContext("2d"), tex: texture(img), shift: Math.random() * 20, joy: -9 };
+    const o = { canvas, img, ratio, hero: HEROES[hero], pen: canvas.getContext("2d"), tex: texture(img), cut: HEROES[hero].limb && mask(hero), shift: Math.random() * 20, joy: -9 };
     draw(o, performance.now() / 1000);
     img.replaceWith(canvas); live.push(o);
     const touch = canvas.closest("button, .body") || canvas;
@@ -183,7 +205,11 @@ window.Alive = (() => {
       move.set([(m.x || 0) * r, m.y || 0], i * 2);
     });
     const { width: w, height: h } = o.canvas;
-    gl.viewport(0, 0, w, h); gl.bindTexture(gl.TEXTURE_2D, o.tex);
+    gl.viewport(0, 0, w, h);
+    const l = hero.limb;
+    if (l) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, o.cut); gl.uniform1i(where.cut, 1); gl.uniform1f(where.turn, l.move(t) * lively); }
+    gl.uniform4f(where.limb, l ? l.pivot[0] * r : 0, l ? l.pivot[1] : 0, l ? l.bend[0] : 0, l ? l.bend[1] : 0);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, o.tex);
     gl.uniform1f(where.ratio, r); gl.uniform1f(where.time, t % (TAU * 200)); gl.uniform1f(where.flame, hero.flame ? lively : 0);
     gl.uniform4f(where.body, b.breath || 0, (b.hop || 0) + .075 * Math.abs(sin(joy * Math.PI * 2)) * joy, (b.lean || 0) * lively, b.shake || 0);
     gl.uniform4fv(where.at, at); gl.uniform4fv(where.how, how); gl.uniform2fv(where.shift, move);
