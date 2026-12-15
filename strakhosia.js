@@ -11,7 +11,7 @@ Worlds.own.strakhosia = (C, hero, W, K) => {
   const hand = (cls, style = "") => `<svg class="guide ${cls}" style="${style}" aria-hidden="true"><use href="#i-hand"/></svg>`;
   const noHand = root => root.querySelectorAll(".guide").forEach(h => h.remove());
   const again = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
-  const HUES = ["#FFD45E", "#FF9DC4", "#8FD3FF", "#A8E88C", "#FFB067", "#C8A8FF", "#FFE9A0"];
+  const HUES = ["#FFD45E", "#FF9DC4", "#8FD3FF", "#A8E88C", "#FFB067", "#C8A8FF", "#FFE9A0", "#7FE0D2", "#FF8F8F", "#B8F06A"];
 
   // значки на клаптиках ковдри: темно-фіолетові лінії
   const glyph = inner => `<svg class="stitchy" viewBox="0 0 64 64" aria-hidden="true">${inner}</svg>`;
@@ -22,6 +22,9 @@ Worlds.own.strakhosia = (C, hero, W, K) => {
     lights: glyph(`<path d="M4 14q28 18 56 0"/><path d="M16 21v5M32 23v5M48 21v5"/><path d="M12 26h8l-1 8a3 3 0 0 1-6 0zM28 28h8l-1 8a3 3 0 0 1-6 0zM44 26h8l-1 8a3 3 0 0 1-6 0z"/>`),
     lullaby: glyph(`<path d="M40 10A22 22 0 1 0 54 44 18 18 0 1 1 40 10z"/><path d="M42 22h8l-8 8h8M50 12h5l-5 5h5"/>`),
     fireflies: glyph(`<ellipse cx="32" cy="40" rx="9" ry="12" fill="currentColor" opacity=".35"/><ellipse cx="32" cy="40" rx="9" ry="12"/><circle cx="32" cy="22" r="6"/><path d="M28 17l-4-7M36 17l4-7"/><path d="M24 32q-14-10-16 4 2 8 16 0M40 32q14-10 16 4-2 8-16 0"/><path d="M12 52l-3 3M52 52l3 3M32 58v4"/>`),
+    doctor: glyph(`<path d="M18 8v16a12 12 0 0 0 24 0V8"/><path d="M30 36v8a10 10 0 0 0 20 0v-6"/><circle cx="50" cy="34" r="5"/><path d="M14 8h8M38 8h8"/>`),
+    teeth: glyph(`<path d="M16 12c6-4 12 2 16 2s10-6 16-2c8 6 4 18 0 26-2 6-3 16-7 16s-4-12-9-12-5 12-9 12-5-10-7-16c-4-8-8-20 0-26z"/><path d="M46 6l4-4M52 12l5-2"/>`),
+    count: glyph(`<path d="M10 52V14l-6 6"/><path d="M24 22a8 8 0 0 1 16 0c0 8-16 16-16 30h16"/><path d="M50 14h10l-8 12a8 8 0 1 1-4 14"/>`),
     monster: glyph(`<path d="M14 54c-2-14 2-30 18-30s20 16 18 30l-6-4-6 4-6-4-6 4-6-4z"/><path d="M26 24l6-14 6 14"/><circle cx="26" cy="38" r="3"/><circle cx="38" cy="38" r="3"/><path d="M26 46q6 5 12 0"/>`),
   };
 
@@ -44,7 +47,7 @@ Worlds.own.strakhosia = (C, hero, W, K) => {
       </div>
       <div class="quilt">
         ${W.watch.map((v, k) => `<button class="patch photo js-watch p${(k + 2) % 5}" data-id="${v.id}" style="grid-column:span ${12 / W.watch.length}"><span class="snap"><img src="${dir}${v.id}.webp" alt=""></span><span>${v.name}</span></button>`).join("")}
-        ${W.games.map((g, k) => patch(g.id, g.name, ART[g.id], k)).join("")}${patch("body", W.body.name, `<img class="face" src="heroes/${hero.id}_s.webp" alt="">`, 7)}
+        ${[...W.games.map((g, k) => patch(g.id, g.name, ART[g.id], k)), patch("body", W.body.name, `<img class="face" src="heroes/${hero.id}_s.webp" alt="">`, 7)].map((p, k, all) => { const tail = all.length % 4, last = k >= all.length - tail; return last ? p.replace("<button", `<button style="grid-column:span ${12 / tail}"`) : p; }).join("")}
       </div>`);
     let v = 0;
     root.querySelector(".js-doll").addEventListener("pointerdown", e => { say(W.voices[v++ % W.voices.length]); C.buzz(); twinkle(root, e.clientX, e.clientY, 5); });
@@ -54,7 +57,7 @@ Worlds.own.strakhosia = (C, hero, W, K) => {
     if (!fresh) return;
     const g = W.games.find(x => x.id === fresh), text = root.querySelector(".hush");
     text.textContent = g ? g.end : W.body.end;
-    if (g) C.later(() => say(g.win), 400);
+    if (g && g.win) C.later(() => say(g.win), 400);
     if (!glowing) return;
     C.later(() => {
       const b = root.querySelector(`.bulb[data-id="${fresh}"]`); b.classList.add("on", "new");
@@ -107,7 +110,7 @@ Worlds.own.strakhosia = (C, hero, W, K) => {
   const play = id => GAMES[id](W.games.find(x => x.id === id));
   function scene(g, cls, html) {
     const root = C.show(`nightly play ${cls}`, `<div class="stage">${html}</div><div class="bar">${back()}</div><div class="tell" aria-live="polite">${g.ask}</div>`);
-    C.on(root, ".js-back", () => hub()); C.later(() => say(g.say), 350);
+    C.on(root, ".js-back", () => hub()); if (g.say) C.later(() => say(g.say), 350);
     const won = (wait = 1800) => {
       if (root.won) return; root.won = true; Sound.win(); C.buzz("ok");
       const r = root.getBoundingClientRect(); for (let i = 0; i < 4; i++) C.later(() => twinkle(root, rnd(r.left + 40, r.right - 40), rnd(r.top + r.height * .3, r.bottom - 80), 5), i * 240);
@@ -268,6 +271,130 @@ Worlds.own.strakhosia = (C, hero, W, K) => {
       deal();
     },
 
+    // у лікаря: дитина сама лікар, тягне інструмент до вогника на Страхосі
+    doctor(g) {
+      const [root, stage, won] = scene(g, "checkup", `<div class="checkee">${C.pic(hero.id)}<i class="aim"></i></div><div class="kit">${g.tools.map(t => `<button class="tool" data-id="${t.id}">${t.pic}</button>`).join("")}</div><img class="visit" src="${dir}pics/clinic.webp" alt="">`);
+      const aim = root.querySelector(".aim"), patient = root.querySelector(".checkee"), text = root.querySelector(".tell"), tools = [...root.querySelectorAll(".tool")]; let n = 0;
+      const next = () => {
+        const t = g.tools[n]; aim.style.left = `${t.x}%`; aim.style.top = `${t.y}%`; aim.classList.add("on"); text.textContent = t.ask;
+        tools.forEach(b => b.classList.toggle("now", b.dataset.id === t.id));
+        if (t.id === "scope") C.later(() => say("listen"), n ? 200 : 2600);
+        if (!n) patient.insertAdjacentHTML("beforeend", hand("slide", "left:50%;top:50%"));
+      };
+      const react = (t, tool) => {
+        const [x, y] = middle(aim);
+        if (t.id === "scope") for (let i = 0; i < 4; i++) { Sound.tone(78, i * .5, .12, "sine", .5, 52); Sound.tone(70, i * .5 + .14, .12, "sine", .35, 48); C.later(() => burst(stage, x, y, "t-heart", 2), i * 500); }
+        if (t.id === "thermo") { patient.insertAdjacentHTML("beforeend", `<b class="degree" style="left:${t.x}%;top:${t.y - 14}%">36,6</b>`); [0, 1, 2].forEach(i => Sound.tone(700 + i * 160, i * .25, .14, "sine", .14)); }
+        if (t.id === "light") { patient.insertAdjacentHTML("beforeend", `<i class="beam" style="left:${t.x}%;top:${t.y}%"></i>`); Sound.tone(300, 0, .9, "triangle", .1, 360); }
+        if (t.id === "patch") { patient.insertAdjacentHTML("beforeend", `<i class="plaster" style="left:${t.x}%;top:${t.y}%"></i>`); twinkle(stage, x, y, 6); }
+        C.later(() => { tool.classList.add("used"); patient.querySelectorAll(".beam").forEach(b => b.remove()); }, 1900);
+      };
+      tools.forEach(tool => {
+        let from = null, dx = 0, dy = 0;
+        tool.addEventListener("pointerdown", e => { if (!tool.classList.contains("now") || root.won) return; noHand(root); capture(tool, e); from = [e.clientX, e.clientY]; tool.classList.add("held"); Sound.pop(); });
+        tool.addEventListener("pointermove", e => { if (!from) return; dx = e.clientX - from[0]; dy = e.clientY - from[1]; tool.style.translate = `${dx}px ${dy}px`; });
+        const drop = e => {
+          if (!from) return; from = null; tool.classList.remove("held");
+          const [ax, ay] = middle(aim), t = g.tools[n];
+          if (Math.hypot(e.clientX - ax, e.clientY - ay) > 70 || e.type === "pointercancel") { tool.style.translate = ""; dx = dy = 0; return; }
+          const [tx, ty] = middle(tool); tool.style.translate = `${dx + ax - tx}px ${dy + ay - ty}px`;
+          aim.classList.remove("on"); tool.classList.remove("now"); text.textContent = t.done; C.buzz(); Sound.bell(n * 2 + 1); react(t, tool);
+          if (++n < g.tools.length) { C.later(next, 2400); return; }
+          C.later(() => { root.querySelector(".visit").classList.add("on"); text.textContent = g.end; }, 2300); won(5200);
+        };
+        tool.addEventListener("pointerup", drop); tool.addEventListener("pointercancel", drop);
+      });
+      next();
+    },
+
+    // зубки: видавити пасту, прогнати мікробів щіткою, прополоскати
+    teeth(g) {
+      const GERMS = [[22, 34], [42, 30], [62, 31], [80, 36], [30, 66], [56, 68], [74, 64]];
+      const [root, stage, won] = scene(g, "brushing", `<div class="mouth">${MOUTH}${GERMS.map(([x, y], i) => `<i class="germ" style="left:${x}%;top:${y}%;--t:${(i * -.37).toFixed(2)}s">${GERM}</i>`).join("")}<i class="rinse"></i></div>
+        <button class="pastetube" aria-label="Паста"><i></i></button><div class="brush"><i class="paste"></i></div><button class="cup" aria-label="Склянка"></button>${hand("press", "left:24%;top:80%")}`);
+      const text = root.querySelector(".tell"), tube = root.querySelector(".pastetube"), brush = root.querySelector(".brush"), mouth = root.querySelector(".mouth"), cup = root.querySelector(".cup");
+      const germs = [...root.querySelectorAll(".germ")].map(el => ({ el, hp: 12 }));
+      text.textContent = g.paste;
+      // 1. паста: тримати тюбик
+      let paste = 0, squeeze = 0;
+      const grow = () => { paste = Math.min(1, paste + .025); brush.style.setProperty("--p", paste); if (paste >= 1) return ready(); squeeze = requestAnimationFrame(grow); };
+      tube.addEventListener("pointerdown", e => { if (paste >= 1) return; noHand(root); capture(tube, e); tube.classList.add("held"); Sound.tone(220, 0, .3, "sine", .1, 330); squeeze = requestAnimationFrame(grow); });
+      ["pointerup", "pointercancel"].forEach(t => tube.addEventListener(t, () => { tube.classList.remove("held"); cancelAnimationFrame(squeeze); }));
+      // 2. чистити: щітка ходить за пальцем
+      let left = germs.length, scrub = 0;
+      function ready() {
+        cancelAnimationFrame(squeeze); tube.classList.add("used"); brush.classList.add("go"); text.textContent = g.ask; Sound.bell(3); C.buzz();
+        stage.insertAdjacentHTML("beforeend", hand("rub", "left:50%;top:44%"));
+        stage.addEventListener("pointerdown", e => { if (!brush.classList.contains("go")) return; noHand(root); capture(stage, e); move(e); });
+        stage.addEventListener("pointermove", move);
+      }
+      function move(e) {
+        if (!brush.classList.contains("go") || !e.buttons && e.pointerType === "mouse") return;
+        const s = stage.getBoundingClientRect(); brush.style.left = `${e.clientX - s.left}px`; brush.style.top = `${e.clientY - s.top}px`;
+        const now = performance.now(); if (now - scrub > 140) { scrub = now; Sound.whoosh(.12, .08, 1800, 2600); foam(e.clientX, e.clientY); }
+        germs.forEach(gm => {
+          if (gm.hp <= 0) return; const [x, y] = middle(gm.el);
+          if (Math.hypot(e.clientX - x, e.clientY - y) > 46) return;
+          gm.hp--; again(gm.el, "wince");
+          if (gm.hp > 0) return;
+          gm.el.classList.add("gone"); Sound.tone(900, 0, .2, "square", .08, 300); C.buzz(); mouth.style.setProperty("--clean", 1 - --left / germs.length);
+          if (!left) { brush.classList.remove("go"); brush.classList.add("done"); text.textContent = g.rinse; cup.classList.add("on"); Sound.bell(5); }
+        });
+      }
+      function foam(x, y) {
+        const s = stage.getBoundingClientRect(), b = document.createElement("i"); b.className = "foam";
+        b.style.cssText = `left:${x - s.left + rnd(-24, 24)}px;top:${y - s.top + rnd(-16, 16)}px;--s:${rnd(.5, 1.2).toFixed(2)}`; stage.append(b); setTimeout(() => b.remove(), 1200);
+      }
+      // 3. полоскати: торкнутися склянки
+      cup.addEventListener("click", () => {
+        if (!cup.classList.contains("on") || root.won) return;
+        cup.classList.remove("on"); cup.classList.add("tilt"); mouth.classList.add("wash"); stage.querySelectorAll(".foam").forEach(f => f.remove());
+        Sound.whoosh(1.2, .2, 400, 1200); C.later(() => { mouth.classList.add("sparkly"); text.textContent = g.end; twinkle(stage, ...middle(mouth), 10); }, 1200);
+        won(4000);
+      });
+    },
+
+    // порахуй: скільки предметів, і де більше (для 2–5 років: до п'яти, цифра з крапочками)
+    count(g) {
+      const [root, stage, won] = scene(g, "abacus", `<div class="tally"></div><div class="digits"></div><div class="progress">${g.rounds.map(() => "<i></i>").join("")}</div>`);
+      const tally = root.querySelector(".tally"), digits = root.querySelector(".digits"), text = root.querySelector(".tell"), marks = root.querySelectorAll(".progress i"); let n = 0, busy = false;
+      const dots = k => `<span class="pips">${"<i></i>".repeat(k)}</span>`;
+      const pile = (k, pic) => Array.from({ length: k }, (_, i) => `<span class="toy" style="--i:${i}">${pic}</span>`).join("");
+      // по черзі підсвітити кожен предмет і показати номер: так дитина бачить, як лічити
+      const tellOver = (box, done) => {
+        const items = [...box.querySelectorAll(".toy")];
+        items.forEach((it, i) => C.later(() => { it.classList.add("counted"); it.dataset.k = i + 1; Sound.tone(523 * 2 ** (i / 12 * 2), 0, .22, "triangle", .16); }, 380 * i));
+        C.later(done, 380 * items.length + 900);
+      };
+      const finish = () => {
+        marks[n].classList.add("on"); n++; busy = false;
+        if (n < g.rounds.length) return round();
+        tally.innerHTML = ""; digits.innerHTML = ""; text.textContent = g.end; twinkle(stage, ...middle(stage), 12); won(2600);
+      };
+      const round = () => {
+        const r = g.rounds[n]; again(tally, "enter");
+        if (r.type === "count") {
+          const others = mix([1, 2, 3, 4, 5].filter(k => k !== r.n)).slice(0, 2), opts = mix([r.n, ...others]);
+          text.textContent = g.ask; tally.className = "tally one enter"; tally.innerHTML = `<div class="bunch">${pile(r.n, r.pic)}</div>`;
+          digits.innerHTML = opts.map(k => `<button class="digit" data-k="${k}"><b>${k}</b>${dots(k)}</button>`).join("");
+          digits.querySelectorAll(".digit").forEach(b => b.addEventListener("click", () => {
+            if (busy) return;
+            if (+b.dataset.k !== r.n) { Sound.no(); C.buzz(); b.classList.add("off"); again(b, "nope"); return; }
+            busy = true; b.classList.add("yes"); C.buzz(); tellOver(tally, finish);
+          }));
+        } else {
+          text.textContent = g.more; tally.className = "tally two enter"; digits.innerHTML = "";
+          tally.innerHTML = [r.a, r.b].map(k => `<button class="bunch box" data-k="${k}">${pile(k, r.pic)}</button>`).join("");
+          tally.querySelectorAll(".box").forEach(b => b.addEventListener("click", () => {
+            if (busy) return;
+            if (+b.dataset.k !== Math.max(r.a, r.b)) { Sound.no(); C.buzz(); again(b, "nope"); return; }
+            busy = true; b.classList.add("yes"); C.buzz(); tellOver(b, finish);
+          }));
+        }
+      };
+      round();
+    },
+
     // монстрик під ліжком: прикрасити, і він стає смішним
     monster(g) {
       const ITEMS = [["hat", "🎀"], ["eyes", "🕶️"], ["nose", "🍓"], ["balloon", "🎈"]];
@@ -291,6 +418,9 @@ Worlds.own.strakhosia = (C, hero, W, K) => {
 
   // павучок з великими добрими очима
   const SPIDER = `<svg viewBox="0 0 120 100" aria-hidden="true"><g class="legs" fill="none" stroke="#3A2550" stroke-width="5" stroke-linecap="round"><path d="M44 50Q24 34 10 44"/><path d="M44 58Q22 56 8 66"/><path d="M46 64Q30 78 18 90"/><path d="M50 68Q44 84 38 96"/><path d="M76 50Q96 34 110 44"/><path d="M76 58Q98 56 112 66"/><path d="M74 64Q90 78 102 90"/><path d="M70 68Q76 84 82 96"/></g><ellipse cx="60" cy="58" rx="22" ry="20" fill="#4B3168"/><circle cx="60" cy="38" r="17" fill="#5C3D7E"/><circle cx="53" cy="36" r="7" fill="#fff"/><circle cx="67" cy="36" r="7" fill="#fff"/><circle cx="54" cy="37" r="3.5" fill="#222"/><circle cx="66" cy="37" r="3.5" fill="#222"/><path class="grin" d="M53 46q7 6 14 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="47" cy="44" r="3" fill="#FF9DC4" opacity=".7"/><circle cx="73" cy="44" r="3" fill="#FF9DC4" opacity=".7"/></svg>`;
+  // ротик Страхосі: фіолетові губки, зубки спершу жовтуваті, після чищення білі
+  const MOUTH = `<svg viewBox="0 0 300 200" aria-hidden="true"><path d="M10 70C40 10 260 10 290 70c10 90-60 124-140 124S0 160 10 70z" fill="#8A55BF"/><path d="M34 74c26-34 206-34 232 0 6 64-46 96-116 96S28 138 34 74z" fill="#5A1E3A"/><path d="M80 150c20-30 120-30 140 0-20 18-120 18-140 0z" fill="#F28AA8"/><g class="teeth">${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${52 + i * 33}" y="${i === 0 || i === 5 ? 58 : 50}" width="30" height="${i === 0 || i === 5 ? 30 : 38}" rx="9"/>`).join("")}${[0, 1, 2, 3, 4].map(i => `<rect x="${70 + i * 33}" y="${i === 0 || i === 4 ? 116 : 112}" width="30" height="${i === 0 || i === 4 ? 26 : 32}" rx="9"/>`).join("")}</g></svg>`;
+  const GERM = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4c5 0 6 4 9 4s7 2 7 7-3 5-3 8 3 5 1 9-6 4-9 3-4 2-6 2-4-2-7-2-7 0-8-4 2-6 2-8-4-4-3-8 5-6 8-6 4-5 9-5z" fill="#9BD34A" stroke="#4E7A1E" stroke-width="2"/><circle cx="15" cy="18" r="3.5" fill="#fff"/><circle cx="25" cy="18" r="3.5" fill="#fff"/><circle cx="15.5" cy="18.5" r="1.8"/><circle cx="25.5" cy="18.5" r="1.8"/><path d="M14 27q6 4 12 0" fill="none" stroke="#2E4A10" stroke-width="2" stroke-linecap="round"/></svg>`;
   // монстрик: пухнаста тінь, брови й рот змінюються, коли він стає добрим
   const BEAST = `<svg viewBox="0 0 220 200" aria-hidden="true"><path class="fur" d="M20 196c-8-60 0-120 40-150 12-28 30-38 50-24 20-14 38-4 50 24 40 30 48 90 40 150-14-10-24-10-36 0-12-10-24-10-36 0-12-10-24-10-36 0-12-10-24-10-36 0-12-10-22-10-36 0z"/><g class="eyeglow"><circle cx="82" cy="92" r="20"/><circle cx="138" cy="92" r="20"/></g><circle cx="86" cy="96" r="9" fill="#1A1030"/><circle cx="134" cy="96" r="9" fill="#1A1030"/><g class="brows" stroke="#1A1030" stroke-width="8" stroke-linecap="round"><path class="bl" d="M60 64l40 14"/><path class="br" d="M160 64l-40 14"/></g><path class="fangs" d="M76 140h68l-8 14-9-12-9 14-8-14-9 14-9-12-8 12z" fill="#fff" stroke="#1A1030" stroke-width="4" stroke-linejoin="round"/><path class="grin" d="M76 136q34 30 68 0" fill="#FF8FB0" stroke="#1A1030" stroke-width="5" stroke-linecap="round"/></svg>`;
 
