@@ -21,7 +21,7 @@ Worlds.own.strakhosia = (C, hero, W, K) => {
     heart: glyph(`<path d="M32 54C14 41 8 31 10 22s14-13 22-4c8-9 20-5 22 4s-4 19-22 32z"/><path d="M14 33h9l4-7 5 14 4-7h14"/>`),
     lights: glyph(`<path d="M4 14q28 18 56 0"/><path d="M16 21v5M32 23v5M48 21v5"/><path d="M12 26h8l-1 8a3 3 0 0 1-6 0zM28 28h8l-1 8a3 3 0 0 1-6 0zM44 26h8l-1 8a3 3 0 0 1-6 0z"/>`),
     lullaby: glyph(`<path d="M40 10A22 22 0 1 0 54 44 18 18 0 1 1 40 10z"/><path d="M42 22h8l-8 8h8M50 12h5l-5 5h5"/>`),
-    sounds: glyph(`<path d="M20 42c0-6 4-8 4-14a10 10 0 0 1 20 0c0 6-6 8-6 14s-4 10-10 10"/><path d="M29 30a3 3 0 0 1 6 0"/><path d="M50 18c4 4 4 14 0 18M55 13c7 7 7 21 0 28"/>`),
+    fireflies: glyph(`<ellipse cx="32" cy="40" rx="9" ry="12" fill="currentColor" opacity=".35"/><ellipse cx="32" cy="40" rx="9" ry="12"/><circle cx="32" cy="22" r="6"/><path d="M28 17l-4-7M36 17l4-7"/><path d="M24 32q-14-10-16 4 2 8 16 0M40 32q14-10 16 4-2 8-16 0"/><path d="M12 52l-3 3M52 52l3 3M32 58v4"/>`),
     monster: glyph(`<path d="M14 54c-2-14 2-30 18-30s20 16 18 30l-6-4-6 4-6-4-6 4-6-4z"/><path d="M26 24l6-14 6 14"/><circle cx="26" cy="38" r="3"/><circle cx="38" cy="38" r="3"/><path d="M26 46q6 5 12 0"/>`),
   };
 
@@ -43,7 +43,7 @@ Worlds.own.strakhosia = (C, hero, W, K) => {
         <p class="hush" aria-live="polite">${calm ? W.rest : W.hello}</p>
       </div>
       <div class="quilt">
-        ${W.watch.map((v, k) => `<button class="patch photo js-watch p${(k + 2) % 5}" data-id="${v.id}"><span class="snap"><img src="${dir}${v.id}.webp" alt=""></span><span>${v.name}</span></button>`).join("")}
+        ${W.watch.map((v, k) => `<button class="patch photo js-watch p${(k + 2) % 5}" data-id="${v.id}" style="grid-column:span ${12 / W.watch.length}"><span class="snap"><img src="${dir}${v.id}.webp" alt=""></span><span>${v.name}</span></button>`).join("")}
         ${W.games.map((g, k) => patch(g.id, g.name, ART[g.id], k)).join("")}${patch("body", W.body.name, `<img class="face" src="heroes/${hero.id}_s.webp" alt="">`, 7)}
       </div>`);
     let v = 0;
@@ -121,16 +121,6 @@ Worlds.own.strakhosia = (C, hero, W, K) => {
     hub(g.id, fresh);
   }
 
-  // звуки ночі з простих тонів
-  const NOISE = {
-    owl() { Sound.tone(420, 0, .34, "sine", .26, 385); Sound.tone(405, .5, .6, "sine", .26, 330); },
-    wind() { Sound.whoosh(2, .32, 260, 900); },
-    clock() { for (let i = 0; i < 6; i++) Sound.tone(i % 2 ? 1500 : 1900, i * .34, .045, "square", .06); },
-    cat() { Sound.tone(470, 0, .26, "triangle", .2, 820); Sound.tone(820, .24, .45, "triangle", .18, 430); },
-    drip() { for (let i = 0; i < 3; i++) Sound.tone(1500 - i * 120, i * .45, .1, "sine", .24, 520); },
-    frog() { for (let i = 0; i < 2; i++) { Sound.tone(190, i * .3, .09, "square", .09, 140); Sound.tone(230, i * .3 + .1, .11, "square", .09, 150); } },
-  };
-
   const GAMES = {
     // тіні на стіні: обери, хто їх відкидає, і світло вмикається
     shadow(g) {
@@ -171,13 +161,13 @@ Worlds.own.strakhosia = (C, hero, W, K) => {
         dots[n].classList.add("on"); n++; put(); Sound.bell(n + 1); C.buzz();
         if (n < STEPS) return;
         bug.className = "bug calm chum"; btn.disabled = true; text.textContent = g.end;
-        C.later(() => say("kind"), 600); C.later(() => { say("better"); twinkle(stage, ...middle(bug), 8); }, 3400); won(6400);
+        C.later(() => { say("better"); twinkle(stage, ...middle(bug), 8); }, 700); won(3800);
       });
     },
 
     // серденько: торкатися повільно, і стукіт сповільнюється
     heart(g) {
-      const NEED = 8, [root, stage, won] = scene(g, "clinic", `<img class="back" src="${dir}doctor.webp" alt=""><div class="pace"></div><button class="ticker" aria-label="Серденько"><svg viewBox="0 0 100 92" aria-hidden="true"><path d="M50 88C18 66 4 50 6 30 8 12 30 2 50 20 70 2 92 12 94 30c2 20-12 36-44 58z"/></svg></button>${hand("tap", "left:50%;top:58%")}`);
+      const NEED = 8, [root, stage, won] = scene(g, "clinic", `<img class="back" src="${dir}pics/hug.webp" alt=""><div class="pace"></div><button class="ticker" aria-label="Серденько"><svg viewBox="0 0 100 92" aria-hidden="true"><path d="M50 88C18 66 4 50 6 30 8 12 30 2 50 20 70 2 92 12 94 30c2 20-12 36-44 58z"/></svg></button>${hand("tap", "left:50%;top:58%")}`);
       const heart = root.querySelector(".ticker"), text = root.querySelector(".tell"); let n = 0, last = 0, gap = 380, timer = 0;
       const beat = () => {
         if (!root.isConnected || root.calmed) return;
@@ -192,14 +182,8 @@ Worlds.own.strakhosia = (C, hero, W, K) => {
         n++; gap = 380 + n * 95; heart.style.setProperty("--gap", `${gap}ms`); root.style.setProperty("--k", n / NEED); text.textContent = g.ask; Sound.bell(n); C.buzz();
         if (n < NEED) return;
         root.calmed = true; clearTimeout(timer); text.textContent = g.end; heart.classList.add("calm");
-        C.later(film, 2200);
+        root.style.setProperty("--k", 1.4); C.later(() => heart.classList.add("gone"), 1600); won(4200);
       });
-      function film() {
-        stage.innerHTML = `<video class="back" src="${dir}doctor.mp4" poster="${dir}doctor.webp" playsinline></video>`;
-        const v = stage.firstElementChild, end = () => won(1000);
-        v.onended = end; v.onpause = () => v.ended && end(); C.later(end, 13000); // запас, якщо подія не прийде
-        v.play().catch(() => { v.muted = true; v.play().catch(() => won()); });
-      }
     },
 
     // гірлянда: протягнути дротик від лампочки до зірочки того ж кольору
@@ -254,26 +238,34 @@ Worlds.own.strakhosia = (C, hero, W, K) => {
       }
     },
 
-    // що шумить: послухати й знайти
-    sounds(g) {
-      const rounds = mix(g.noises).slice(0, 4);
-      const [root, stage, won] = scene(g, "listen", `<img class="back" src="${dir}window.webp" alt=""><div class="peephole"><span></span></div><button class="ear" aria-label="${g.again}"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 42c0-6 4-8 4-14a10 10 0 0 1 20 0c0 6-6 8-6 14s-4 10-10 10"/><path d="M29 30a3 3 0 0 1 6 0"/><path d="M50 18c4 4 4 14 0 18M55 13c7 7 7 21 0 28"/></svg>${g.again}</button><div class="choices"></div>`);
-      const box = root.querySelector(".choices"), text = root.querySelector(".tell"), ear = root.querySelector(".ear"), frame = root.querySelector(".peephole span"); let n = 0, solved = false;
-      const hear = () => { NOISE[rounds[n].id](); again(ear, "chime"); };
-      ear.addEventListener("click", hear);
-      const round = () => {
-        const t = rounds[n], opts = mix([t, ...mix(g.noises.filter(x => x !== t)).slice(0, 2)]); solved = false;
-        text.textContent = g.ask; frame.textContent = "?"; frame.parentElement.classList.remove("shown");
-        box.innerHTML = opts.map(o => `<button class="choice" data-id="${o.id}" aria-label="${o.name}">${o.pic}</button>`).join("");
-        C.later(hear, n ? 500 : 2600);
-        box.querySelectorAll(".choice").forEach(b => b.addEventListener("click", () => {
-          if (solved) return;
-          if (b.dataset.id !== t.id) { Sound.no(); C.buzz(); b.classList.add("off"); again(b, "nope"); return; }
-          solved = true; b.classList.add("yes"); frame.textContent = t.pic; frame.parentElement.classList.add("shown"); text.textContent = `${g.found} ${t.name}!`; C.buzz(); NOISE[t.id](); twinkle(stage, ...middle(frame), 6);
-          if (++n === rounds.length) { C.later(() => { text.textContent = g.end; }, 1900); won(3600); } else C.later(round, 2600);
+    // світлячки в лісі: у кожному вогнику хтось ховається, знайти пару
+    fireflies(g) {
+      const SIZES = [3, 4], [root, stage, won] = scene(g, "woods", `<img class="back" src="${dir}pics/forest.webp" alt=""><div class="glade"></div><div class="caught"></div>`);
+      const field = root.querySelector(".glade"), shelf = root.querySelector(".caught"), text = root.querySelector(".tell"); let round = 0;
+      const deal = () => {
+        const pairs = mix(g.pairs).slice(0, SIZES[round]), cards = mix([...pairs, ...pairs]); let open = [], left = pairs.length, busy = false;
+        const cols = cards.length > 6 ? 4 : 3;
+        field.style.setProperty("--cols", cols);
+        field.innerHTML = cards.map((c, i) => `<button class="orb" data-pic="${c.pic}" style="--t:${rnd(-4, 0).toFixed(2)}s;--d:${rnd(3.2, 4.6).toFixed(2)}s" aria-label="Світлячок"><span>${c.pic}</span></button>`).join("");
+        if (!round) field.insertAdjacentHTML("beforeend", hand("tap", "left:50%;top:50%"));
+        field.querySelectorAll(".orb").forEach(o => o.addEventListener("click", () => {
+          if (busy || o.classList.contains("open")) return;
+          noHand(root); o.classList.add("open"); open.push(o); Sound.tone(880 + open.length * 220, 0, .25, "sine", .14, 1320);
+          if (open.length < 2) return;
+          const [a, b] = open; open = []; busy = true;
+          if (a.dataset.pic !== b.dataset.pic) { C.later(() => { Sound.no(); a.classList.remove("open"); b.classList.remove("open"); busy = false; }, 1100); return; }
+          const pair = g.pairs.find(p => p.pic === a.dataset.pic);
+          text.textContent = `${pair.name[0].toUpperCase()}${pair.name.slice(1)}!`; C.buzz(); Sound.bell(4 - left + round * 3);
+          C.later(() => {
+            [a, b].forEach(x => { twinkle(stage, ...middle(x), 5); x.classList.add("found"); });
+            shelf.insertAdjacentHTML("beforeend", `<i>${a.dataset.pic}</i>`); busy = false;
+            if (--left) return;
+            if (++round < SIZES.length) { C.later(() => { text.textContent = g.ask; field.classList.add("swap"); C.later(() => { field.classList.remove("swap"); deal(); }, 500); }, 1200); return; }
+            stage.classList.add("bright"); text.textContent = g.end; won(2600);
+          }, 600);
         }));
       };
-      round();
+      deal();
     },
 
     // монстрик під ліжком: прикрасити, і він стає смішним

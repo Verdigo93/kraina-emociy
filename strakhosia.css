@@ -22,20 +22,22 @@
 .hush { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 3; margin: 0; padding: 0 22px; text-align: center; font-size: clamp(17px, 4.8vw, 20px); line-height: 1.2; text-wrap: balance; text-shadow: 0 2px 8px #0D0820, 0 0 22px #0D0820; pointer-events: none; }
 
 /* клаптикова ковдра: кожен клаптик відкриває гру */
-.quilt { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom); background: #2A1E3A; border-top: 5px solid #F2D8FF; box-shadow: 0 -10px 24px rgba(0, 0, 0, .45); }
-.patch { position: relative; height: min(22.5vw, 11.6vh, 100px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 4px; color: var(--ink2); font-size: 12.5px; font-weight: 700; line-height: 1.05; text-align: center; outline: 2px dashed rgba(70, 40, 100, .45); outline-offset: -6px; transition: scale .15s, filter .15s; min-width: 0; }
+.quilt { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; padding: 3px 3px calc(3px + env(safe-area-inset-bottom)); background: #1C1433; box-shadow: 0 -12px 28px rgba(8, 4, 20, .6); }
+.quilt::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; background: radial-gradient(circle at 10px 14px, #1C1433 9px, transparent 10px) 0 0 / 20px 14px; }
+.patch { grid-column: span 3; position: relative; height: min(22.5vw, 11.4vh, 100px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 4px; border-radius: 10px; color: #FFE3A0; font-size: 12.5px; font-weight: 700; line-height: 1.05; text-align: center; outline: 1.5px dashed rgba(255, 227, 160, .4); outline-offset: -5px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .08), inset 0 -3px 0 rgba(0, 0, 0, .25); transition: scale .15s, filter .15s; min-width: 0; }
+.patch span:last-child { color: #F4ECFF; }
 .patch:active, .patch.tapped { scale: .94; filter: brightness(1.08); }
-.p0 { background: repeating-linear-gradient(45deg, #EBDDFF 0 7px, #DDC8FF 7px 14px); }
-.p1 { background: radial-gradient(#fff 2px, transparent 2.6px) 0 0 / 13px 13px, #FFD6E7; }
-.p2 { background: linear-gradient(90deg, rgba(255, 255, 255, .45) 50%, transparent 0) 0 0 / 14px 14px, linear-gradient(rgba(255, 255, 255, .45) 50%, transparent 0) 0 0 / 14px 14px, #C9DEFF; }
-.p3 { background: radial-gradient(circle at 30% 30%, #FFD86B 2px, transparent 3px) 0 0 / 16px 16px, #FFF3D1; }
-.p4 { background: repeating-linear-gradient(0deg, #D9F2D0 0 6px, #C5E8BA 6px 12px); }
-.stitchy { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.p0 { background: radial-gradient(rgba(255, 227, 160, .28) 1.4px, transparent 2px) 0 0 / 12px 12px, linear-gradient(160deg, #4E3B80, #3A2B66); }
+.p1 { background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .05) 0 6px, transparent 6px 12px), linear-gradient(160deg, #3B4280, #2D3266); }
+.p2 { background: linear-gradient(90deg, rgba(255, 255, 255, .05) 50%, transparent 0) 0 0 / 16px 16px, linear-gradient(rgba(255, 255, 255, .05) 50%, transparent 0) 0 0 / 16px 16px, linear-gradient(160deg, #5A3675, #45285E); }
+.p3 { background: radial-gradient(circle at 50% 50%, rgba(255, 227, 160, .22) 2px, transparent 2.6px) 0 0 / 18px 18px, linear-gradient(160deg, #33497A, #263A63); }
+.p4 { background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 5px, transparent 5px 10px), linear-gradient(160deg, #523F7E, #3E2F65); }
+.stitchy { width: 44%; height: 44%; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px rgba(255, 210, 120, .55)); }
 .patch .face { width: 50%; height: 50%; object-fit: contain; }
-.snap { display: block; width: 46%; aspect-ratio: 1; overflow: hidden; padding: 3px 3px 7px; background: #fff; box-shadow: 0 3px 6px rgba(0, 0, 0, .3); rotate: -4deg; }
-.photo:nth-child(even) .snap { rotate: 3deg; }
+.snap { display: block; width: 40%; aspect-ratio: 1; overflow: hidden; border-radius: 50%; border: 3px solid #FFE3A0; box-shadow: 0 0 12px rgba(255, 210, 120, .5); }
+
 .snap img { width: 100%; height: 100%; object-fit: cover; }
-.patch.done::after { content: "★"; position: absolute; right: 9px; top: 5px; font-size: 19px; color: #FFC62E; text-shadow: 0 1px 0 #B8860B, 0 0 8px rgba(255, 200, 60, .8); }
+.patch.done::after { content: "★"; position: absolute; right: 8px; top: 4px; font-size: 18px; color: #FFD45E; text-shadow: 0 0 8px rgba(255, 200, 60, .9); }
 .patch.fresh::after { animation: st-pop .6s 1s cubic-bezier(.3, 1.8, .5, 1) both; }
 @keyframes st-pop { from { scale: .2; opacity: 0; } }
 
@@ -61,7 +63,7 @@
 .guide.sweep2 { animation: st-sweep 2.2s ease-in-out infinite; } @keyframes st-sweep { 0%, 15% { transform: none; } 75%, 100% { transform: translateX(min(64vw, 250px)); } }
 
 /* ---------- тіні ---------- */
-.wall .stage { background: radial-gradient(70% 50% at 28% 18%, #4A3570, #22173A 60%, #140E26); }
+.wall .stage { background: linear-gradient(transparent 80%, #2A1C3E 80%, #1E1430), radial-gradient(circle, rgba(255, 220, 140, .5) 1.6px, transparent 2.4px) 0 0 / 34px 34px, radial-gradient(circle, rgba(255, 220, 140, .28) 1.2px, transparent 2px) 17px 17px / 34px 34px, radial-gradient(70% 50% at 28% 18%, #5A4384, #2E2150 60%, #1C1434); }
 .wall .stage::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(90% 70% at 24% 16%, rgba(255, 226, 150, .9), rgba(255, 210, 130, .35) 50%, transparent 82%); opacity: 0; transition: opacity .6s; }
 .wall .stage.lit::after { opacity: 1; }
 .lamp { position: absolute; left: 14%; top: calc(env(safe-area-inset-top) + 96px); width: 72px; height: 54px; z-index: 1; background: linear-gradient(#B89BDD, #8A6BB0); clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%); }
@@ -73,7 +75,7 @@
 @keyframes st-rise { from { opacity: 0; scale: .5; } }
 
 /* ---------- павучок ---------- */
-.web .stage { background: radial-gradient(60% 40% at 70% 32%, #A892D0, #4A3870 58%, #1A1230); }
+.web .stage { background: linear-gradient(transparent 74%, #3A2850 74%, #2A1C3C), radial-gradient(circle, rgba(255, 220, 140, .5) 1.6px, transparent 2.4px) 0 0 / 34px 34px, radial-gradient(circle, rgba(255, 220, 140, .28) 1.2px, transparent 2px) 17px 17px / 34px 34px, radial-gradient(60% 40% at 70% 32%, #9B84C8, #4A3870 58%, #241A40); }
 .silk { position: absolute; left: 70%; top: 0; height: 30%; width: 2px; background: rgba(255, 255, 255, .7); }
 .bug { position: absolute; left: 70%; top: 26%; width: 132px; height: 110px; margin-left: -66px; transform-origin: 50% -150px; }
 .bug svg { width: 100%; height: 100%; overflow: visible; }
@@ -96,7 +98,8 @@
 .step:disabled { opacity: .4; }
 
 /* ---------- серденько ---------- */
-.clinic .back { filter: blur(3px) brightness(.48); scale: 1.06; }
+.clinic .back { filter: blur(calc(12px - 8.5px * var(--k, 0))) brightness(calc(.42 + .4 * var(--k, 0))); scale: 1.08; transition: filter 1.2s; }
+.ticker.gone { transition: opacity .9s, scale .9s; opacity: 0; scale: .4; } .clinic .pace { transition: opacity .6s; } .clinic:has(.gone) .pace { opacity: 0; }
 .ticker { position: absolute; left: 50%; top: 50%; width: 54%; max-width: 240px; aspect-ratio: 100 / 92; translate: -50% -50%; z-index: 2; touch-action: manipulation; }
 .ticker svg { width: 100%; height: 100%; fill: #F0466A; filter: drop-shadow(0 0 calc(32px - 22px * var(--k, 0)) rgba(255, 80, 120, .85)); transition: fill 1s; }
 .ticker.thump { animation: st-thump var(--gap) ease-out; }
@@ -134,17 +137,22 @@
 .sleeper :is(img, .alive) { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
 .starsky .dream { z-index: 5; animation: st-fade 1.4s both; } @keyframes st-fade { from { opacity: 0; } }
 
-/* ---------- що шумить ---------- */
-.listen .back { filter: brightness(.5); }
-.peephole { position: absolute; left: 50%; top: 21%; z-index: 2; width: 150px; height: 150px; margin-left: -75px; display: grid; place-items: center; border-radius: 30px; background: rgba(20, 14, 40, .7); border: 4px solid rgba(255, 255, 255, .7); transition: background .4s; }
-.peephole span { font-size: 84px; line-height: 1; font-weight: 800; color: rgba(255, 255, 255, .75); }
-.peephole.shown { background: rgba(255, 240, 200, .92); } .peephole.shown span { animation: st-pop .5s cubic-bezier(.3, 1.8, .5, 1); }
-.ear { position: absolute; left: 50%; top: calc(21% + 172px); translate: -50% 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 10px 24px 10px 14px; border-radius: 32px; background: var(--lav); color: var(--ink2); font-size: 20px; font-weight: 700; box-shadow: 0 5px 0 #7B5DB0; }
-.ear svg { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; }
-.ear.chime { animation: st-pop .45s; }
+/* ---------- світлячки ---------- */
+.woods .back { filter: brightness(.55) saturate(1.1); transition: filter 1.5s; } .woods .stage.bright .back { filter: brightness(1); }
+.glade { --cols: 3; position: absolute; left: 50%; top: 67%; translate: -50% -50%; z-index: 2; width: min(92vw, 400px); display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 14px 10px; justify-items: center; transition: opacity .45s, scale .45s; }
+.glade.swap { opacity: 0; scale: .85; }
+.orb { position: relative; width: min(calc(86vw / var(--cols) - 10px), 96px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFFBE0, #FFD86B 35%, #F2A93B 70%, rgba(242, 169, 59, .2)); box-shadow: 0 0 22px 6px rgba(255, 214, 110, .55), 0 0 50px rgba(255, 200, 90, .35); animation: st-hover var(--d) var(--t) ease-in-out infinite; transition: background .35s, box-shadow .35s, opacity .5s; }
+.orb span { position: absolute; inset: 0; display: grid; place-items: center; font-size: min(12vw, 50px); line-height: 1; opacity: 0; scale: .3; transition: opacity .3s, scale .35s cubic-bezier(.3, 1.6, .5, 1); }
+.orb.open { background: radial-gradient(circle at 40% 35%, #FFFFFF, #FFF4D2 60%, #FFE08A); box-shadow: 0 0 26px 10px rgba(255, 230, 150, .7); }
+.orb.open span { opacity: 1; scale: 1; }
+.orb.found { pointer-events: none; animation: st-fly 1s ease-in forwards; }
+@keyframes st-hover { 50% { translate: 0 -8px; } }
+@keyframes st-fly { to { translate: 0 -60vh; scale: .2; opacity: 0; } }
+.caught { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 18px); z-index: 2; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 0 16px; }
+.caught i { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 240, 200, .9); font-style: normal; font-size: 28px; box-shadow: 0 0 14px rgba(255, 220, 120, .8); animation: st-pop .5s cubic-bezier(.3, 1.8, .5, 1); }
 
 /* ---------- монстрик ---------- */
-.bedside .stage { background: linear-gradient(#3B2C5C 0 30%, #120C22 30%); }
+.bedside .stage { background: linear-gradient(transparent 30%, #120C22 30%), radial-gradient(circle, rgba(255, 220, 140, .5) 1.6px, transparent 2.4px) 0 0 / 34px 34px, radial-gradient(circle, rgba(255, 220, 140, .28) 1.2px, transparent 2px) 17px 17px / 34px 34px, #3B2C5C; }
 .bed { position: absolute; left: -5%; right: -5%; top: 16%; height: 15%; background: linear-gradient(#9A86C8, #7E6AAE); border-radius: 0 0 28px 28px; box-shadow: 0 12px 22px rgba(0, 0, 0, .55); }
 .bed::after { content: ""; position: absolute; left: 0; right: 0; bottom: -14px; height: 14px; background: radial-gradient(circle at 10px 0, #7E6AAE 9px, transparent 10px) 0 0 / 20px 14px; }
 .beast { position: absolute; left: 50%; top: 35%; width: 66%; max-width: 300px; aspect-ratio: 220 / 200; translate: -50% 0; z-index: 1; }
@@ -171,8 +179,8 @@
 .blanket.off { opacity: 0; pointer-events: none; }
 
 @media (max-height: 620px) {
-  .patch { font-size: 11.5px; } .snap { width: 40%; } .stitchy { width: 40%; height: 40%; }
+  .patch { font-size: 11.5px; } .snap { width: 34%; } .orb { width: min(calc(80vw / var(--cols) - 10px), 76px); } .glade { gap: 10px 8px; } .stitchy { width: 40%; height: 40%; }
   .garland { top: calc(env(safe-area-inset-top) + 60px); height: 40px; }
-  .nightly .choice { width: 80px; height: 80px; font-size: 44px; } .peephole { width: 120px; height: 120px; margin-left: -60px; } .peephole span { font-size: 66px; } .ear { top: calc(21% + 138px); }
+  .nightly .choice { width: 80px; height: 80px; font-size: 44px; } 
   .step { width: 88px; height: 88px; margin-left: -44px; font-size: 42px; }
 }
