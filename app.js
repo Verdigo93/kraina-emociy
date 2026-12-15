@@ -195,8 +195,22 @@
     if (!fresh || fresh === mine || new URLSearchParams(location.search).get("v") === fresh) return;
     location.replace(`${location.pathname}?v=${fresh}${location.hash}`);
   }).catch(() => { /* без інтернету грає збережена копія */ });
-  const setup = () => { const t = tg(); if (!t) return; t.ready(); t.expand(); try { t.setHeaderColor("#A9DCFF"); t.disableVerticalSwipes(); } catch (e) { /* older Telegram */ } };
-  window.addEventListener("load", setup);
+  // Telegram відкриває застосунок шторкою, яку можна стягнути пальцем донизу. Під час гри палець весь час
+  // рухається, тож цей жест вимикаємо: кожен виклик окремо, щоб помилка одного не зупиняла інші.
+  const setup = () => {
+    const t = tg(); if (!t) return;
+    for (const step of [() => t.ready(), () => t.expand(), () => t.disableVerticalSwipes(), () => t.setHeaderColor("#A9DCFF")]) {
+      try { step(); } catch (e) { /* старий Telegram */ }
+    }
+  };
+  setup(); window.addEventListener("load", setup);
+  document.querySelector('script[src*="telegram-web-app"]').addEventListener("load", setup);
+  app.addEventListener("pointerdown", setup, { once: true });
+  // запасний захист: рух пальця прокручує тільки списки, решта екрана стоїть на місці
+  document.addEventListener("touchmove", e => {
+    const list = e.target.closest(".world, .sheet");
+    if (!list || list.scrollHeight <= list.clientHeight || e.target.closest(".stage")) e.preventDefault();
+  }, { passive: false });
   document.addEventListener("visibilitychange", () => { if (document.hidden) { Sound.hush(); app.querySelectorAll("video:not([loop])").forEach(v => v.pause()); } });
   location.hash === "#order" ? parents() : home();
 })();

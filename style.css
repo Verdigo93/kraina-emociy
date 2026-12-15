@@ -8,7 +8,7 @@
   --paper: #fff;
 }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; overflow: hidden; background: var(--sky); }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--sky); }
 body { font: 800 18px/1.3 Manrope, system-ui, sans-serif; color: var(--ink); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
 button:focus-visible, a:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; border-radius: 16px; }
