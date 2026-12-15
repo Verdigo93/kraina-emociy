@@ -32,8 +32,17 @@ window.Sound = (() => {
     }
     wet.gain.setTargetAtTime(v, ac.currentTime, .4);
   }
+  // короткий шум, що наростає й стихає: вітер, подих, видих
+  function whoosh(len = 1.2, vol = .25, from = 500, to = 1400) {
+    if (!ac) return;
+    const t = ac.currentTime, b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0), s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    s.buffer = b; f.type = "bandpass"; f.Q.value = 1.2; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + len * .5); f.frequency.exponentialRampToValueAtTime(from, t + len);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + len * .4); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    s.connect(f).connect(g).connect(ac.destination); s.start(t);
+  }
   return {
-    rain,
+    rain, tone, whoosh,
     bell(i) { const f = [392, 440, 523, 587, 659, 784, 880, 1047][((Math.floor(i) % 8) + 8) % 8]; tone(f, 0, 1.3, "sine", .17); tone(f * 2, 0, .8, "sine", .05); tone(f * 3.01, 0, .3, "sine", .025); },
     say(src) { song.volume = .35; play(voice, src, 1); },
     sing(src) { play(song, src, .8); },

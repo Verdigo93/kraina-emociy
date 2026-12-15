@@ -1,0 +1,178 @@
+/* Світ Страхосі: нічна кімната, гірлянда й клаптикова ковдра (strakhosia.js) */
+.nightly { --night: #140F26; --plum: #3A2556; --lav: #C8A8FF; --honey: #FFD45E; --ink2: #3A2550; --star: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); background: var(--night); color: #fff; }
+.nightly .round { color: var(--ink); }
+.nightly > .bar { position: relative; z-index: 7; }
+.nightly.play::before { background: linear-gradient(rgba(16, 10, 34, .8), transparent); }
+
+/* ---------- кімната ---------- */
+.dusk { position: relative; flex: 1; min-height: 0; }
+.dusk > .back { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 64%; }
+.dusk::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 80% at 50% 100%, rgba(12, 8, 30, .55), rgba(12, 8, 30, .88)); opacity: var(--dark); transition: opacity 2s; }
+.dusk > .bar { position: relative; z-index: 7; }
+.garland { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 66px); height: 52px; z-index: 3; pointer-events: none; }
+.wire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.wire path { fill: none; stroke: #2B2140; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.bulb { position: absolute; width: 18px; height: 26px; margin: -3px 0 0 -9px; transform-origin: 50% 0; animation: st-sway 3s var(--t) ease-in-out infinite; }
+.bulb::before { content: ""; position: absolute; left: 4px; top: 0; width: 10px; height: 7px; border-radius: 2px; background: #4A3E5E; }
+.bulb::after { content: ""; position: absolute; left: 0; right: 0; top: 6px; bottom: 0; border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%; background: rgba(210, 205, 235, .22); border: 1.5px solid rgba(255, 255, 255, .35); transition: background .5s, box-shadow .5s; }
+.bulb.on::after { background: var(--c); border-color: rgba(255, 255, 255, .7); box-shadow: 0 0 12px 4px var(--c), 0 0 30px 10px color-mix(in srgb, var(--c) 45%, transparent); }
+.bulb.new::after { animation: st-flash 1s ease-out; }
+@keyframes st-flash { 0% { scale: .6; } 40% { scale: 1.5; } }
+.peek { position: absolute; left: 16%; right: 16%; top: 36%; bottom: 0; z-index: 2; }
+.hush { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 3; margin: 0; padding: 0 22px; text-align: center; font-size: clamp(17px, 4.8vw, 20px); line-height: 1.2; text-wrap: balance; text-shadow: 0 2px 8px #0D0820, 0 0 22px #0D0820; pointer-events: none; }
+
+/* клаптикова ковдра: кожен клаптик відкриває гру */
+.quilt { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom); background: #2A1E3A; border-top: 5px solid #F2D8FF; box-shadow: 0 -10px 24px rgba(0, 0, 0, .45); }
+.patch { position: relative; height: min(22.5vw, 11.6vh, 100px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 4px; color: var(--ink2); font-size: 12.5px; font-weight: 700; line-height: 1.05; text-align: center; outline: 2px dashed rgba(70, 40, 100, .45); outline-offset: -6px; transition: scale .15s, filter .15s; min-width: 0; }
+.patch:active, .patch.tapped { scale: .94; filter: brightness(1.08); }
+.p0 { background: repeating-linear-gradient(45deg, #EBDDFF 0 7px, #DDC8FF 7px 14px); }
+.p1 { background: radial-gradient(#fff 2px, transparent 2.6px) 0 0 / 13px 13px, #FFD6E7; }
+.p2 { background: linear-gradient(90deg, rgba(255, 255, 255, .45) 50%, transparent 0) 0 0 / 14px 14px, linear-gradient(rgba(255, 255, 255, .45) 50%, transparent 0) 0 0 / 14px 14px, #C9DEFF; }
+.p3 { background: radial-gradient(circle at 30% 30%, #FFD86B 2px, transparent 3px) 0 0 / 16px 16px, #FFF3D1; }
+.p4 { background: repeating-linear-gradient(0deg, #D9F2D0 0 6px, #C5E8BA 6px 12px); }
+.stitchy { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.patch .face { width: 50%; height: 50%; object-fit: contain; }
+.snap { display: block; width: 46%; aspect-ratio: 1; overflow: hidden; padding: 3px 3px 7px; background: #fff; box-shadow: 0 3px 6px rgba(0, 0, 0, .3); rotate: -4deg; }
+.photo:nth-child(even) .snap { rotate: 3deg; }
+.snap img { width: 100%; height: 100%; object-fit: cover; }
+.patch.done::after { content: "★"; position: absolute; right: 9px; top: 5px; font-size: 19px; color: #FFC62E; text-shadow: 0 1px 0 #B8860B, 0 0 8px rgba(255, 200, 60, .8); }
+.patch.fresh::after { animation: st-pop .6s 1s cubic-bezier(.3, 1.8, .5, 1) both; }
+@keyframes st-pop { from { scale: .2; opacity: 0; } }
+
+/* усі вогники світять */
+.starlit > .back { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: st-zoom 14s ease-out both; }
+@keyframes st-zoom { from { scale: 1.12; } }
+.starlit .tell { left: 24px; right: 24px; text-align: center; top: calc(env(safe-area-inset-top) + 30px); font-size: clamp(22px, 6.2vw, 28px); }
+
+/* мультик */
+.nightly .reel { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0E0A1C; }
+.nightly.movie .playbig { width: 104px; height: 104px; margin: -52px; z-index: 3; background: var(--lav); color: var(--ink2); box-shadow: 0 6px 0 #7B5DB0; transition: opacity .2s, transform .2s; } .nightly.movie .playbig svg { width: 56px; height: 56px; }
+.nightly.movie .line { position: absolute; left: 0; right: 0; bottom: env(safe-area-inset-bottom); z-index: 3; } .nightly.movie .line i { background: var(--honey); }
+
+/* спільне для ігор */
+.nightly .choices { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 22px); z-index: 3; display: flex; justify-content: center; gap: 14px; }
+.nightly .choice { width: 92px; height: 92px; display: grid; place-items: center; border-radius: 26px; background: #FFF6FF; font-size: 52px; line-height: 1; box-shadow: 0 6px 0 rgba(0, 0, 0, .3); transition: opacity .3s, scale .2s, box-shadow .2s; }
+.nightly .choice.off { opacity: .35; } .nightly .choice.yes { scale: 1.12; box-shadow: 0 0 0 6px var(--honey), 0 6px 0 rgba(0, 0, 0, .3); }
+.nightly .choice.nope { animation: st-nope .4s; } .nightly .choice.used { opacity: 0; pointer-events: none; }
+@keyframes st-nope { 25% { translate: -8px 0; } 75% { translate: 8px 0; } }
+@keyframes st-sway { 50% { rotate: 5deg; } }
+@keyframes st-shiver { 20% { translate: -5px 0; } 40% { translate: 5px 0; } 60% { translate: -3px 0; } 80% { translate: 3px 0; } }
+@keyframes st-breathe { 50% { scale: 1.05; } }
+.guide.sweep2 { animation: st-sweep 2.2s ease-in-out infinite; } @keyframes st-sweep { 0%, 15% { transform: none; } 75%, 100% { transform: translateX(min(64vw, 250px)); } }
+
+/* ---------- тіні ---------- */
+.wall .stage { background: radial-gradient(70% 50% at 28% 18%, #4A3570, #22173A 60%, #140E26); }
+.wall .stage::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(90% 70% at 24% 16%, rgba(255, 226, 150, .9), rgba(255, 210, 130, .35) 50%, transparent 82%); opacity: 0; transition: opacity .6s; }
+.wall .stage.lit::after { opacity: 1; }
+.lamp { position: absolute; left: 14%; top: calc(env(safe-area-inset-top) + 96px); width: 72px; height: 54px; z-index: 1; background: linear-gradient(#B89BDD, #8A6BB0); clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%); }
+.shade { position: absolute; left: 50%; top: 44%; translate: -50% -50%; z-index: 1; pointer-events: none; }
+.shade span { display: block; font-size: 120px; line-height: 1; filter: brightness(0) blur(3px); opacity: .9; transform: scale(1.9) skewX(-10deg); transition: filter .7s, transform .7s, opacity .7s; animation: st-loom 3s ease-in-out infinite; }
+.shade span.rise { animation: st-rise .6s ease-out, st-loom 3s .6s ease-in-out infinite; }
+.lit .shade span { filter: none; opacity: 1; transform: scale(1.15); animation: none; }
+@keyframes st-loom { 50% { translate: 0 -10px; } }
+@keyframes st-rise { from { opacity: 0; scale: .5; } }
+
+/* ---------- павучок ---------- */
+.web .stage { background: radial-gradient(60% 40% at 70% 32%, #A892D0, #4A3870 58%, #1A1230); }
+.silk { position: absolute; left: 70%; top: 0; height: 30%; width: 2px; background: rgba(255, 255, 255, .7); }
+.bug { position: absolute; left: 70%; top: 26%; width: 132px; height: 110px; margin-left: -66px; transform-origin: 50% -150px; }
+.bug svg { width: 100%; height: 100%; overflow: visible; }
+.bug.calm { animation: st-sway 3.2s ease-in-out infinite; }
+.bug.calm::after { content: ""; position: absolute; inset: -12px -4px; border-radius: 50%; box-shadow: 0 0 0 5px rgba(147, 224, 122, .7), 0 0 26px rgba(147, 224, 122, .6); pointer-events: none; }
+.bug.wiggle { animation: st-wig .14s linear infinite; }
+.bug.wiggle .legs { transform-box: fill-box; transform-origin: 50% 30%; animation: st-legs .12s linear infinite alternate; }
+@keyframes st-wig { 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
+@keyframes st-legs { to { transform: scale(1.08, .86); } }
+.bug.chum { animation: st-wave 1s ease-in-out infinite; } .bug.chum::after { box-shadow: 0 0 0 5px rgba(255, 212, 94, .8), 0 0 30px rgba(255, 212, 94, .7); }
+@keyframes st-wave { 50% { rotate: -7deg; scale: 1.06; } }
+.track { position: absolute; left: 0; right: 0; top: 60%; display: flex; justify-content: center; gap: 18px; z-index: 2; }
+.track i { width: 18px; height: 18px; border-radius: 50%; background: rgba(255, 255, 255, .25); transition: background .3s, box-shadow .3s; }
+.track i.on { background: var(--honey); box-shadow: 0 0 12px var(--honey); }
+.walker { position: absolute; left: calc(4% + 24% * var(--n, 0)); bottom: calc(22% + 14% * var(--n, 0)); width: calc(32% + 10% * var(--n, 0)); aspect-ratio: 700 / 747; z-index: 1; transition: left .6s, bottom .6s, width .6s; }
+.walker :is(img, .alive) { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.walker.shiver { animation: st-shiver .45s; }
+.step { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 20px); z-index: 3; width: 104px; height: 104px; margin-left: -52px; border-radius: 50%; background: #93E07A; font-size: 50px; box-shadow: 0 6px 0 #4E9A3A; transition: background .3s, box-shadow .3s, opacity .3s; }
+.step.wait { background: #8D86A0; box-shadow: 0 6px 0 #5A536B; }
+.step:disabled { opacity: .4; }
+
+/* ---------- серденько ---------- */
+.clinic .back { filter: blur(3px) brightness(.48); scale: 1.06; }
+.ticker { position: absolute; left: 50%; top: 50%; width: 54%; max-width: 240px; aspect-ratio: 100 / 92; translate: -50% -50%; z-index: 2; touch-action: manipulation; }
+.ticker svg { width: 100%; height: 100%; fill: #F0466A; filter: drop-shadow(0 0 calc(32px - 22px * var(--k, 0)) rgba(255, 80, 120, .85)); transition: fill 1s; }
+.ticker.thump { animation: st-thump var(--gap) ease-out; }
+@keyframes st-thump { 10% { scale: 1.13; } 30% { scale: .97; } 45% { scale: 1.07; } 70% { scale: 1; } }
+.ticker.skip { animation: st-shiver .4s; }
+.ticker.calm { animation: st-breathe 2.6s ease-in-out infinite; } .ticker.calm svg { fill: #F7849E; }
+.pace { position: absolute; left: 50%; top: 50%; width: 66%; max-width: 300px; aspect-ratio: 1; translate: -50% -50%; z-index: 1; border-radius: 50%; border: 4px solid rgba(255, 255, 255, .6); animation: st-pace 1.5s ease-out infinite; pointer-events: none; }
+@keyframes st-pace { 0% { scale: .75; opacity: .9; } 100% { scale: 1.25; opacity: 0; } }
+
+/* ---------- гірлянда ---------- */
+.veil { position: absolute; inset: 0; z-index: 1; background: rgba(12, 8, 30, .74); opacity: calc(1 - var(--k, 0) * .85); transition: opacity .8s; }
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; overflow: visible; }
+.cord { fill: none; stroke-width: 10; stroke-linecap: round; stroke-dasharray: 0 20; }
+.cord.on { filter: drop-shadow(0 0 6px rgba(255, 255, 255, .9)); }
+.plug { position: absolute; left: 14%; z-index: 3; width: 58px; height: 64px; margin: -32px -29px; border-radius: 50% 50% 46% 46% / 42% 42% 58% 58%; background: rgba(255, 255, 255, .18); border: 4px solid var(--c); touch-action: none; transition: background .3s, box-shadow .3s; }
+.plug::before { content: ""; position: absolute; left: 50%; top: -15px; width: 20px; height: 14px; margin-left: -10px; border-radius: 3px; background: #6B5A80; }
+.plug.on { background: var(--c); box-shadow: 0 0 24px 8px var(--c); }
+.socket { position: absolute; left: 86%; z-index: 3; width: 64px; height: 64px; margin: -32px; transition: filter .3s; }
+.socket i { position: absolute; inset: 0; background: var(--c); clip-path: var(--star); opacity: .5; transition: opacity .3s; }
+.socket.on { filter: drop-shadow(0 0 12px var(--c)); } .socket.on i { opacity: 1; }
+.socket.nope { animation: st-nope .4s; }
+
+/* ---------- колискова ---------- */
+.starsky .stage { background: linear-gradient(#0E1633, #2A2358 70%, #3C2D66); }
+.stars i { position: absolute; width: 26px; height: 26px; margin: -13px; background: #FFE9A0; clip-path: var(--star); opacity: .14; scale: .7; transition: opacity .5s, scale .5s cubic-bezier(.3, 1.8, .5, 1); }
+.stars i.on { opacity: 1; scale: 1.25; }
+.cradle { position: absolute; left: 50%; top: 0; width: 74%; max-width: 330px; height: 76%; translate: -50% 0; transform-origin: 50% 0; transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); animation: st-rock 4s ease-in-out infinite; pointer-events: none; }
+.cradle.held { transition: none; animation: none; }
+.cradle.asleep { animation: st-rock 6s ease-in-out infinite; }
+@keyframes st-rock { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; } }
+.rope { position: absolute; left: 50%; top: 0; height: 46%; width: 3px; margin-left: -1.5px; background: rgba(255, 240, 200, .75); }
+.moon { position: absolute; left: 0; right: 0; bottom: 0; height: 58%; }
+.moon svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; fill: #FFE08A; filter: drop-shadow(0 0 26px rgba(255, 220, 120, .6)); }
+.sleeper { position: absolute; left: 24%; right: 24%; bottom: 20%; aspect-ratio: 700 / 747; }
+.sleeper :is(img, .alive) { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.starsky .dream { z-index: 5; animation: st-fade 1.4s both; } @keyframes st-fade { from { opacity: 0; } }
+
+/* ---------- що шумить ---------- */
+.listen .back { filter: brightness(.5); }
+.peephole { position: absolute; left: 50%; top: 21%; z-index: 2; width: 150px; height: 150px; margin-left: -75px; display: grid; place-items: center; border-radius: 30px; background: rgba(20, 14, 40, .7); border: 4px solid rgba(255, 255, 255, .7); transition: background .4s; }
+.peephole span { font-size: 84px; line-height: 1; font-weight: 800; color: rgba(255, 255, 255, .75); }
+.peephole.shown { background: rgba(255, 240, 200, .92); } .peephole.shown span { animation: st-pop .5s cubic-bezier(.3, 1.8, .5, 1); }
+.ear { position: absolute; left: 50%; top: calc(21% + 172px); translate: -50% 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 10px 24px 10px 14px; border-radius: 32px; background: var(--lav); color: var(--ink2); font-size: 20px; font-weight: 700; box-shadow: 0 5px 0 #7B5DB0; }
+.ear svg { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; }
+.ear.chime { animation: st-pop .45s; }
+
+/* ---------- монстрик ---------- */
+.bedside .stage { background: linear-gradient(#3B2C5C 0 30%, #120C22 30%); }
+.bed { position: absolute; left: -5%; right: -5%; top: 16%; height: 15%; background: linear-gradient(#9A86C8, #7E6AAE); border-radius: 0 0 28px 28px; box-shadow: 0 12px 22px rgba(0, 0, 0, .55); }
+.bed::after { content: ""; position: absolute; left: 0; right: 0; bottom: -14px; height: 14px; background: radial-gradient(circle at 10px 0, #7E6AAE 9px, transparent 10px) 0 0 / 20px 14px; }
+.beast { position: absolute; left: 50%; top: 35%; width: 66%; max-width: 300px; aspect-ratio: 220 / 200; translate: -50% 0; z-index: 1; }
+.beast svg { width: 100%; height: 100%; overflow: visible; }
+.beast .fur { fill: #3A2A5E; fill: color-mix(in srgb, #B9A0E8 calc(var(--k) * 100%), #251A3D); transition: fill .6s; }
+.beast .eyeglow circle { fill: #FFE066; fill: color-mix(in srgb, #FFFFFF calc(var(--k) * 100%), #FFE066); }
+.beast .brows path { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .5s; }
+.beast.smile .bl { transform: rotate(-34deg) translateY(-6px); } .beast.smile .br { transform: rotate(34deg) translateY(-6px); }
+.beast .grin { display: none; } .beast.smile .grin { display: block; } .beast.smile .fangs { display: none; }
+.beast.giggle { animation: st-giggle .5s; } @keyframes st-giggle { 25% { rotate: -5deg; } 50% { rotate: 5deg; } 75% { rotate: -3deg; } }
+.beast.chum { animation: st-breathe 2s ease-in-out infinite; }
+.trim { position: absolute; translate: -50% -50%; font-size: 44px; line-height: 1; opacity: 0; pointer-events: none; }
+.trim.on { opacity: 1; animation: st-pop .45s cubic-bezier(.3, 1.8, .5, 1); }
+.trim.hat { left: 50%; top: 4%; } .trim.eyes { left: 50%; top: 47%; font-size: 76px; } .trim.nose { left: 50%; top: 56%; font-size: 30px; } .trim.balloon { left: 94%; top: 44%; font-size: 54px; }
+.flyer { position: absolute; z-index: 6; translate: -50% -50%; font-size: 46px; line-height: 1; pointer-events: none; transition: left .5s cubic-bezier(.4, 0, .4, 1), top .5s cubic-bezier(.4, -.5, .4, 1), scale .5s; }
+.bedside .choice { width: 76px; height: 76px; font-size: 42px; border-radius: 22px; }
+
+/* ---------- де живе страх ---------- */
+.peekaboo .stage { background: radial-gradient(80% 60% at 50% 40%, #4A3578, #1A1230); }
+.sfig { position: absolute; left: 50%; top: 24%; height: min(50%, 92vw); aspect-ratio: 700 / 747; translate: -50% 0; }
+.sfig > :is(img, .alive) { width: 100%; height: 100%; object-fit: contain; }
+.blanket { position: absolute; left: -10%; right: -10%; top: -4%; bottom: -8%; z-index: 2; border-radius: 40% 40% 18px 18px / 28px 28px 18px 18px; background: radial-gradient(#FFE9A0 2.5px, transparent 3.5px) 0 0 / 26px 26px, radial-gradient(rgba(255, 255, 255, .35) 2px, transparent 3px) 13px 13px / 26px 26px, linear-gradient(#8E6CCB, #6A4BA6); box-shadow: 0 -6px 16px rgba(0, 0, 0, .4), inset 0 6px 0 rgba(255, 255, 255, .18); transition: top .7s cubic-bezier(.3, 1.3, .5, 1), opacity .6s .5s; }
+.blanket i { position: absolute; left: 6%; right: 6%; top: 12px; border-top: 3px dashed rgba(255, 255, 255, .55); }
+.blanket.off { opacity: 0; pointer-events: none; }
+
+@media (max-height: 620px) {
+  .patch { font-size: 11.5px; } .snap { width: 40%; } .stitchy { width: 40%; height: 40%; }
+  .garland { top: calc(env(safe-area-inset-top) + 60px); height: 40px; }
+  .nightly .choice { width: 80px; height: 80px; font-size: 44px; } .peephole { width: 120px; height: 120px; margin-left: -60px; } .peephole span { font-size: 66px; } .ear { top: calc(21% + 138px); }
+  .step { width: 88px; height: 88px; margin-left: -44px; font-size: 42px; }
+}
